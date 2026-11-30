@@ -28,10 +28,9 @@
     line-height:1.6;
     -webkit-font-smoothing:antialiased;
   }
-  h1,h2,h3,.mono{font-family:'Space Grotesk',system-ui,sans-serif}
+  h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif}
   a{color:inherit}
   .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
-
   header{
     position:sticky;top:0;z-index:50;
     background:rgba(10,10,13,.82);
@@ -45,7 +44,6 @@
   .nav a{text-decoration:none;color:var(--muted);transition:color .15s}
   .nav a:hover{color:var(--text)}
   @media(max-width:620px){.nav ul{gap:14px;font-size:.82rem}}
-
   .hero{padding:84px 0 64px;position:relative;overflow:hidden}
   .hero::before{
     content:'';position:absolute;top:-220px;left:50%;transform:translateX(-50%);
@@ -71,12 +69,10 @@
   .btn-primary:hover{background:#8b7cff}
   .btn-ghost{border:1px solid var(--line);color:var(--text)}
   .btn-ghost:hover{border-color:var(--muted)}
-
   section{padding:56px 0}
   .head{display:flex;align-items:baseline;gap:14px;margin-bottom:28px}
   .head h2{font-size:1.5rem;letter-spacing:-.02em}
   .head .rule{flex:1;height:1px;background:var(--line)}
-
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
   .card{
     background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
@@ -89,21 +85,16 @@
   .pill{
     font-size:.67rem;letter-spacing:.07em;text-transform:uppercase;
     padding:3px 8px;border-radius:999px;white-space:nowrap;font-weight:600;
+    background:rgba(255,176,32,.13);color:#ffb020;
   }
-  .pill.wip{background:rgba(255,176,32,.13);color:#ffb020}
-  .pill.out{background:rgba(45,212,191,.13);color:var(--accent-2)}
-  .pill.soon{background:rgba(141,141,154,.13);color:var(--muted)}
   .card p{color:var(--muted);font-size:.88rem;flex:1}
   .engine{font-size:.74rem;color:#5f5f6b;letter-spacing:.04em}
   .dl{
     margin-top:4px;display:inline-flex;align-items:center;gap:7px;
     font-size:.85rem;font-weight:600;text-decoration:none;
     padding:8px 13px;border-radius:9px;border:1px solid var(--line);
-    align-self:flex-start;transition:background .15s,border-color .15s;
+    align-self:flex-start;opacity:.42;
   }
-  .dl:hover{background:var(--surface-2);border-color:#3a3a47}
-  .dl[aria-disabled="true"]{opacity:.42;pointer-events:none}
-
   .form-wrap{
     background:var(--surface);border:1px solid var(--line);
     border-radius:var(--radius);padding:26px;max-width:620px;
@@ -121,7 +112,6 @@
   .note{font-size:.84rem;margin-top:14px;padding:11px 13px;border-radius:9px;display:none}
   .note.ok{display:block;background:rgba(45,212,191,.1);color:var(--accent-2)}
   .note.err{display:block;background:rgba(255,99,99,.1);color:#ff8080}
-
   footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:.86rem}
   .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   .foot a{color:var(--muted);text-decoration:none}
@@ -129,7 +119,6 @@
 </style>
 </head>
 <body>
-
 <header>
   <div class="wrap nav">
     <div class="logo">Haz33mn<span>_Dev</span></div>
@@ -140,7 +129,6 @@
     </ul>
   </div>
 </header>
-
 <div class="hero">
   <div class="wrap">
     <span class="tag">Made in Godot</span>
@@ -152,37 +140,31 @@
     </div>
   </div>
 </div>
-
 <section id="projects">
   <div class="wrap">
     <div class="head"><h2>Projects</h2><div class="rule"></div></div>
     <div class="grid">
-
       <div class="card">
-        <div class="card-top"><h3>Last Stop 24/7</h3><span class="pill wip">In dev</span></div>
+        <div class="card-top"><h3>Last Stop 24/7</h3><span class="pill">In dev</span></div>
         <p>Online co-op retro horror. Night shift at a gas station &mdash; serve customers, follow the rules, and don't think too hard about The Regular.</p>
         <div class="engine">Godot 4 &middot; PC</div>
-        <a class="dl" href="#" aria-disabled="true">Download soon</a>
+        <span class="dl">Download soon</span>
       </div>
-
       <div class="card">
-        <div class="card-top"><h3>Rally</h3><span class="pill wip">In dev</span></div>
+        <div class="card-top"><h3>Rally</h3><span class="pill">In dev</span></div>
         <p>Realistic stage rally. Proper surfaces, pace notes, and a car that punishes you for not listening to them.</p>
         <div class="engine">Godot 4 &middot; PC</div>
-        <a class="dl" href="#" aria-disabled="true">Download soon</a>
+        <span class="dl">Download soon</span>
       </div>
-
       <div class="card">
-        <div class="card-top"><h3>Notegrinder</h3><span class="pill wip">In dev</span></div>
+        <div class="card-top"><h3>Notegrinder</h3><span class="pill">In dev</span></div>
         <p>Drop in audio, get MIDI back. Built to run as a real VST3 plugin inside your DAW instead of a separate app.</p>
         <div class="engine">VST3 &middot; FL Studio &middot; Windows</div>
-        <a class="dl" href="#" aria-disabled="true">Download soon</a>
+        <span class="dl">Download soon</span>
       </div>
-
     </div>
   </div>
 </section>
-
 <section id="ideas">
   <div class="wrap">
     <div class="head"><h2>Got an idea?</h2><div class="rule"></div></div>
@@ -216,7 +198,6 @@
     </div>
   </div>
 </section>
-
 <section id="about">
   <div class="wrap">
     <div class="head"><h2>About</h2><div class="rule"></div></div>
@@ -226,61 +207,37 @@
     </p>
   </div>
 </section>
-
 <footer>
   <div class="wrap foot">
     <div>&copy; <span id="year"></span> Haz33mn_Dev</div>
     <div><a href="#projects">Projects</a> &middot; <a href="#ideas">Ideas</a></div>
   </div>
 </footer>
-
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();
-
-  // Paste your Formspree endpoint here after creating a free form at
-  // https://formspree.io  -  it looks like: https://formspree.io/f/abcdwxyz
-  const FORM_ENDPOINT = "";
-
+  const FORM_ENDPOINT = "https://formspree.io/f/maeogbpq";
   const form = document.getElementById('ideaForm');
   const note = document.getElementById('note');
   const btn  = document.getElementById('submitBtn');
-
-  function show(msg, kind){
-    note.textContent = msg;
-    note.className = 'note ' + kind;
-  }
-
+  function show(msg, kind){ note.textContent = msg; note.className = 'note ' + kind; }
   form.addEventListener('submit', async function(e){
     e.preventDefault();
-
-    if (!FORM_ENDPOINT) {
-      show("Form isn't connected yet - add your Formspree endpoint in the page script.", 'err');
-      return;
-    }
-
     btn.disabled = true;
     btn.textContent = 'Sending...';
-
     try {
       const res = await fetch(FORM_ENDPOINT, {
         method: 'POST',
         headers: { 'Accept': 'application/json' },
         body: new FormData(form)
       });
-      if (res.ok) {
-        form.reset();
-        show('Thanks - got it. I read every message.', 'ok');
-      } else {
-        show("Something went wrong. Try again in a bit.", 'err');
-      }
+      if (res.ok) { form.reset(); show('Thanks - got it. I read every message.', 'ok'); }
+      else { show('Something went wrong. Try again in a bit.', 'err'); }
     } catch (err) {
-      show("Couldn't send - check your connection and try again.", 'err');
+      show('Could not send - check your connection and try again.', 'err');
     }
-
     btn.disabled = false;
     btn.textContent = 'Send it';
   });
 </script>
-
 </body>
 </html>
