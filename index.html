@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haz33mn_Dev</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0d;
+    --surface:#121218;
+    --surface-2:#1a1a22;
+    --line:#26262f;
+    --text:#ececf0;
+    --muted:#8d8d9a;
+    --accent:#7c6cff;
+    --accent-2:#2dd4bf;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Inter',system-ui,sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.mono{font-family:'Space Grotesk',system-ui,sans-serif}
+  a{color:inherit}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(10,10,13,.82);
+    backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .logo{font-family:'Space Grotesk';font-weight:700;letter-spacing:-.02em;font-size:1.05rem}
+  .logo span{color:var(--accent)}
+  .nav ul{display:flex;gap:22px;list-style:none;font-size:.9rem}
+  .nav a{text-decoration:none;color:var(--muted);transition:color .15s}
+  .nav a:hover{color:var(--text)}
+  @media(max-width:620px){.nav ul{gap:14px;font-size:.82rem}}
+
+  .hero{padding:84px 0 64px;position:relative;overflow:hidden}
+  .hero::before{
+    content:'';position:absolute;top:-220px;left:50%;transform:translateX(-50%);
+    width:720px;height:460px;border-radius:50%;
+    background:radial-gradient(circle,rgba(124,108,255,.22),transparent 68%);
+    pointer-events:none;
+  }
+  .tag{
+    display:inline-block;font-size:.74rem;letter-spacing:.11em;text-transform:uppercase;
+    color:var(--accent-2);border:1px solid rgba(45,212,191,.3);
+    padding:5px 11px;border-radius:999px;margin-bottom:20px;
+  }
+  .hero h1{font-size:clamp(2.2rem,7vw,3.6rem);line-height:1.08;letter-spacing:-.03em;font-weight:700}
+  .hero p{color:var(--muted);font-size:1.05rem;max-width:540px;margin-top:16px}
+  .cta{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap}
+  .btn{
+    display:inline-block;padding:11px 20px;border-radius:10px;
+    font-weight:600;font-size:.92rem;text-decoration:none;
+    transition:transform .12s,background .15s,border-color .15s;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--accent);color:#fff;border:none;cursor:pointer;font-family:inherit}
+  .btn-primary:hover{background:#8b7cff}
+  .btn-ghost{border:1px solid var(--line);color:var(--text)}
+  .btn-ghost:hover{border-color:var(--muted)}
+
+  section{padding:56px 0}
+  .head{display:flex;align-items:baseline;gap:14px;margin-bottom:28px}
+  .head h2{font-size:1.5rem;letter-spacing:-.02em}
+  .head .rule{flex:1;height:1px;background:var(--line)}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    padding:20px;display:flex;flex-direction:column;gap:10px;
+    transition:border-color .18s,transform .18s;
+  }
+  .card:hover{border-color:#3a3a47;transform:translateY(-2px)}
+  .card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .card h3{font-size:1.05rem;letter-spacing:-.01em}
+  .pill{
+    font-size:.67rem;letter-spacing:.07em;text-transform:uppercase;
+    padding:3px 8px;border-radius:999px;white-space:nowrap;font-weight:600;
+  }
+  .pill.wip{background:rgba(255,176,32,.13);color:#ffb020}
+  .pill.out{background:rgba(45,212,191,.13);color:var(--accent-2)}
+  .pill.soon{background:rgba(141,141,154,.13);color:var(--muted)}
+  .card p{color:var(--muted);font-size:.88rem;flex:1}
+  .engine{font-size:.74rem;color:#5f5f6b;letter-spacing:.04em}
+  .dl{
+    margin-top:4px;display:inline-flex;align-items:center;gap:7px;
+    font-size:.85rem;font-weight:600;text-decoration:none;
+    padding:8px 13px;border-radius:9px;border:1px solid var(--line);
+    align-self:flex-start;transition:background .15s,border-color .15s;
+  }
+  .dl:hover{background:var(--surface-2);border-color:#3a3a47}
+  .dl[aria-disabled="true"]{opacity:.42;pointer-events:none}
+
+  .form-wrap{
+    background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);padding:26px;max-width:620px;
+  }
+  .form-wrap p.lead{color:var(--muted);font-size:.92rem;margin-bottom:20px}
+  label{display:block;font-size:.82rem;font-weight:600;margin-bottom:6px;color:#b9b9c4}
+  .field{margin-bottom:16px}
+  input,select,textarea{
+    width:100%;background:var(--bg);border:1px solid var(--line);
+    color:var(--text);border-radius:9px;padding:11px 13px;
+    font-family:inherit;font-size:.92rem;transition:border-color .15s;
+  }
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+  textarea{resize:vertical;min-height:120px}
+  .note{font-size:.84rem;margin-top:14px;padding:11px 13px;border-radius:9px;display:none}
+  .note.ok{display:block;background:rgba(45,212,191,.1);color:var(--accent-2)}
+  .note.err{display:block;background:rgba(255,99,99,.1);color:#ff8080}
+
+  footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:.86rem}
+  .foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  .foot a{color:var(--muted);text-decoration:none}
+  .foot a:hover{color:var(--text)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <div class="logo">Haz33mn<span>_Dev</span></div>
+    <ul>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#ideas">Ideas</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <span class="tag">Made in Godot</span>
+    <h1>Games, tools and<br>whatever else I build.</h1>
+    <p>Solo developer from Slovakia. Co-op horror, stage rally, and an FL Studio plugin I needed and nobody had made yet.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#projects">See the projects</a>
+      <a class="btn btn-ghost" href="#ideas">Send me an idea</a>
+    </div>
+  </div>
+</div>
+
+<section id="projects">
+  <div class="wrap">
+    <div class="head"><h2>Projects</h2><div class="rule"></div></div>
+    <div class="grid">
+
+      <div class="card">
+        <div class="card-top"><h3>Last Stop 24/7</h3><span class="pill wip">In dev</span></div>
+        <p>Online co-op retro horror. Night shift at a gas station &mdash; serve customers, follow the rules, and don't think too hard about The Regular.</p>
+        <div class="engine">Godot 4 &middot; PC</div>
+        <a class="dl" href="#" aria-disabled="true">Download soon</a>
+      </div>
+
+      <div class="card">
+        <div class="card-top"><h3>Rally</h3><span class="pill wip">In dev</span></div>
+        <p>Realistic stage rally. Proper surfaces, pace notes, and a car that punishes you for not listening to them.</p>
+        <div class="engine">Godot 4 &middot; PC</div>
+        <a class="dl" href="#" aria-disabled="true">Download soon</a>
+      </div>
+
+      <div class="card">
+        <div class="card-top"><h3>Notegrinder</h3><span class="pill wip">In dev</span></div>
+        <p>Drop in audio, get MIDI back. Built to run as a real VST3 plugin inside your DAW instead of a separate app.</p>
+        <div class="engine">VST3 &middot; FL Studio &middot; Windows</div>
+        <a class="dl" href="#" aria-disabled="true">Download soon</a>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<section id="ideas">
+  <div class="wrap">
+    <div class="head"><h2>Got an idea?</h2><div class="rule"></div></div>
+    <div class="form-wrap">
+      <p class="lead">Feature requests, bug reports, or a game you think I should make. I read everything.</p>
+      <form id="ideaForm">
+        <div class="field">
+          <label for="name">Name or nickname</label>
+          <input id="name" name="name" type="text" placeholder="Optional" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" placeholder="Only if you want a reply" autocomplete="email">
+        </div>
+        <div class="field">
+          <label for="topic">What's this about?</label>
+          <select id="topic" name="topic">
+            <option>New idea</option>
+            <option>Bug report</option>
+            <option>Feedback on a game</option>
+            <option>Something else</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="message">Your message</label>
+          <textarea id="message" name="message" required placeholder="Tell me what you're thinking..."></textarea>
+        </div>
+        <button class="btn btn-primary" type="submit" id="submitBtn">Send it</button>
+        <div class="note" id="note"></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap">
+    <div class="head"><h2>About</h2><div class="rule"></div></div>
+    <p style="color:var(--muted);max-width:620px">
+      I'm Viktor, a solo developer from Slovakia building games in Godot and Unreal, plus audio tools for my own music production.
+      Everything here is made by one person, so release dates are honest estimates at best.
+    </p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div>&copy; <span id="year"></span> Haz33mn_Dev</div>
+    <div><a href="#projects">Projects</a> &middot; <a href="#ideas">Ideas</a></div>
+  </div>
+</footer>
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  // Paste your Formspree endpoint here after creating a free form at
+  // https://formspree.io  -  it looks like: https://formspree.io/f/abcdwxyz
+  const FORM_ENDPOINT = "";
+
+  const form = document.getElementById('ideaForm');
+  const note = document.getElementById('note');
+  const btn  = document.getElementById('submitBtn');
+
+  function show(msg, kind){
+    note.textContent = msg;
+    note.className = 'note ' + kind;
+  }
+
+  form.addEventListener('submit', async function(e){
+    e.preventDefault();
+
+    if (!FORM_ENDPOINT) {
+      show("Form isn't connected yet - add your Formspree endpoint in the page script.", 'err');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Sending...';
+
+    try {
+      const res = await fetch(FORM_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Accept': 'application/json' },
+        body: new FormData(form)
+      });
+      if (res.ok) {
+        form.reset();
+        show('Thanks - got it. I read every message.', 'ok');
+      } else {
+        show("Something went wrong. Try again in a bit.", 'err');
+      }
+    } catch (err) {
+      show("Couldn't send - check your connection and try again.", 'err');
+    }
+
+    btn.disabled = false;
+    btn.textContent = 'Send it';
+  });
+</script>
+
+</body>
+</html>
