@@ -12,28 +12,28 @@
   "projects": [
     {
       "title": "Last Stop 24/7",
+      "engine": "Godot 4 · PC",
+      "description": "Online co-op retro horror. Night shift at a gas station — serve customers, follow the rules, and don't think too hard about The Regular.",
       "status": "out",
       "statusLabel": "On itch.io",
-      "description": "Online co-op retro horror. Night shift at a gas station — serve customers, follow the rules, and don't think too hard about The Regular.",
-      "engine": "Godot 4 · PC",
       "link": "https://haz33mn.itch.io/laststop",
       "linkLabel": "Get it on itch.io"
     },
     {
       "title": "Pacenote Rally",
+      "engine": "Godot 4 · PC",
+      "description": "Realistic stage rally. Proper surfaces, pace notes, and a car that punishes you for not listening to them.",
       "status": "out",
       "statusLabel": "On itch.io",
-      "description": "Realistic stage rally. Proper surfaces, pace notes, and a car that punishes you for not listening to them.",
-      "engine": "Godot 4 · PC",
       "link": "https://haz33mn.itch.io/pacenote-rally",
       "linkLabel": "Get it on itch.io"
     },
     {
       "title": "Notegrinder",
+      "engine": "VST3 · FL Studio · Windows",
+      "description": "Drop in audio, get MIDI back. Built to run as a real VST3 plugin inside your DAW instead of a separate app.",
       "status": "dev",
       "statusLabel": "In dev",
-      "description": "Drop in audio, get MIDI back. Built to run as a real VST3 plugin inside your DAW instead of a separate app.",
-      "engine": "VST3 · FL Studio · Windows",
       "link": "",
       "linkLabel": "Download soon"
     }
