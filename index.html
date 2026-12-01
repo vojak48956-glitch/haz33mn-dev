@@ -3,7 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Haz33mn_Dev</title>
+<title>Haz33mn_Dev — indie games and audio tools</title>
+<meta name="description" content="Haz33mn_Dev is a one-person game studio from Slovakia. Co-op horror, stage rally and audio tools, built in Godot and Unreal. Free downloads and devlogs.">
+<link rel="canonical" href="https://haz33mn.is-a.dev/">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Haz33mn_Dev">
+<meta property="og:title" content="Haz33mn_Dev — indie games and audio tools">
+<meta property="og:description" content="One-person studio from Slovakia. Co-op horror, stage rally and audio tools.">
+<meta property="og:url" content="https://haz33mn.is-a.dev/">
+<meta property="og:image" content="https://haz33mn.is-a.dev/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Haz33mn_Dev — indie games and audio tools">
+<meta name="twitter:description" content="One-person studio from Slovakia. Co-op horror, stage rally and audio tools.">
+<meta name="twitter:image" content="https://haz33mn.is-a.dev/og-image.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -134,9 +148,9 @@
 </header>
 <div class="hero">
   <div class="wrap">
-    <span class="tag">Made in Godot</span>
-    <h1>Games, tools and<br>whatever else I build.</h1>
-    <p>One-person studio from Slovakia. Co-op horror, stage rally. More coming soon...</p>
+    <span class="tag" id="heroTag">Made in Godot</span>
+    <h1 id="heroTitle">Games, tools and<br>whatever else I build.</h1>
+    <p id="heroSub">One-person studio from Slovakia. Co-op horror, stage rally. More coming soon...</p>
     <div class="cta">
       <a class="btn btn-primary" href="#projects">See the projects</a>
       <a class="btn btn-ghost" href="#ideas">Send me an idea</a>
@@ -146,7 +160,7 @@
 <section id="projects">
   <div class="wrap">
     <div class="head"><h2>Projects</h2><div class="rule"></div></div>
-    <div class="grid">
+    <div class="grid" id="projectGrid">
       <div class="card">
         <div class="card-top"><h3>Last Stop 24/7</h3><span class="pill out">On itch.io</span></div>
         <p>Online co-op retro horror. Night shift at a gas station &mdash; serve customers, follow the rules, and don't think too hard about The Regular.</p>
@@ -204,7 +218,7 @@
 <section id="about">
   <div class="wrap">
     <div class="head"><h2>About</h2><div class="rule"></div></div>
-    <p style="color:var(--muted);max-width:620px">
+    <p style="color:var(--muted);max-width:620px" id="aboutText">
       Haz33mn_Dev is a one-person studio from Slovakia, building games in Godot and Unreal plus audio tools for music production.
       Everything here is made by one person, so release dates are honest estimates at best.
     </p>
@@ -216,6 +230,45 @@
     <div><a href="https://haz33mn.itch.io" target="_blank" rel="noopener">itch.io</a> &middot; <a href="#ideas">Ideas</a></div>
   </div>
 </footer>
+<script>
+/* Content comes from content.json so it can be edited from admin.html.
+   If that fetch fails, whatever is already in the HTML below stays visible. */
+(function(){
+  function esc(s){ return String(s||"").replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+  function setMeta(attr, key, value){
+    var el = document.querySelector("meta[" + attr + "=\"" + key + "\"]");
+    if (el) el.setAttribute("content", value);
+  }
+  function card(p){
+    var pill = "<span class=\"pill" + (p.status === "out" ? " out" : "") + "\">" + esc(p.statusLabel || (p.status === "out" ? "Out now" : "In dev")) + "</span>";
+    var link = p.link
+      ? "<a class=\"dl\" href=\"" + esc(p.link) + "\" target=\"_blank\" rel=\"noopener\">" + esc(p.linkLabel || "Download") + "</a>"
+      : "<span class=\"dl soon\">" + esc(p.linkLabel || "Download soon") + "</span>";
+    return "<div class=\"card\">" +
+      "<div class=\"card-top\"><h3>" + esc(p.title) + "</h3>" + pill + "</div>" +
+      "<p>" + esc(p.description) + "</p>" +
+      "<div class=\"engine\">" + esc(p.engine) + "</div>" + link + "</div>";
+  }
+  fetch("content.json?v=" + Date.now())
+    .then(function(r){ if(!r.ok) throw new Error("no content.json"); return r.json(); })
+    .then(function(d){
+      if (d.site) {
+        if (d.site.title) { document.title = d.site.title; setMeta("property","og:title",d.site.title); setMeta("name","twitter:title",d.site.title); }
+        if (d.site.description) { setMeta("name","description",d.site.description); setMeta("property","og:description",d.site.description); setMeta("name","twitter:description",d.site.description); }
+      }
+      if (d.hero) {
+        if (d.hero.tag) document.getElementById("heroTag").textContent = d.hero.tag;
+        if (d.hero.title) document.getElementById("heroTitle").innerHTML = d.hero.title;
+        if (d.hero.subtitle) document.getElementById("heroSub").textContent = d.hero.subtitle;
+      }
+      if (d.about) document.getElementById("aboutText").textContent = d.about;
+      if (Array.isArray(d.projects) && d.projects.length) {
+        document.getElementById("projectGrid").innerHTML = d.projects.map(card).join("");
+      }
+    })
+    .catch(function(){ /* keep the built-in fallback content */ });
+})();
+</script>
 <script>
   document.getElementById('year').textContent = new Date().getFullYear();
   const FORM_ENDPOINT = "https://formspree.io/f/maeogbpq";
