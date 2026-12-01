@@ -49,6 +49,10 @@
   .note.info{display:block;background:rgba(124,108,255,.12);color:#b4a9ff}
   .hint{font-size:.8rem;color:var(--muted);margin-top:8px}
   .hint a{color:var(--accent-2)}
+  .imgbox{display:flex;gap:12px;align-items:flex-start}
+  .imgbox img{width:52px;height:52px;object-fit:contain;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+  input[type=file]{padding:8px;font-size:.8rem}
+  code{background:var(--bg);padding:1px 5px;border-radius:5px;font-size:.82rem}
   .hide{display:none}
   .sticky-save{position:sticky;bottom:0;background:rgba(10,10,13,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:14px 0;margin-top:24px}
 </style>
@@ -86,6 +90,44 @@
 
   <!-- EDITOR -->
   <section id="editorView" class="hide">
+
+    <div class="head"><h2>Site identity</h2><div class="rule"></div></div>
+    <div class="panel">
+      <div class="field">
+        <label for="siteTitle">Title (browser tab + Google result)</label>
+        <input id="siteTitle" type="text" placeholder="Haz33mn_Dev - indie games and audio tools">
+      </div>
+      <div class="field">
+        <label for="siteDesc">Description (the grey text under the title on Google)</label>
+        <textarea id="siteDesc" style="min-height:70px" maxlength="300"></textarea>
+        <div class="hint">Keep it under about 155 characters or Google cuts it off. <span id="descCount"></span></div>
+      </div>
+      <div class="row">
+        <div class="field" style="margin-bottom:0">
+          <label>Tab icon (favicon)</label>
+          <div class="imgbox">
+            <img id="iconPrev" src="icon.png" alt="" onerror="this.style.visibility='hidden'">
+            <div style="flex:1">
+              <input id="iconFile" type="file" accept="image/png,image/jpeg,image/webp">
+              <button class="btn btn-sm" id="iconUp" style="margin-top:8px">Upload icon</button>
+            </div>
+          </div>
+          <div class="hint">Square PNG, 512x512 is ideal. Replaces <code>icon.png</code>.</div>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>Share / search preview image</label>
+          <div class="imgbox">
+            <img id="ogPrev" src="og-image.png" alt="" style="width:92px" onerror="this.style.visibility='hidden'">
+            <div style="flex:1">
+              <input id="ogFile" type="file" accept="image/png,image/jpeg,image/webp">
+              <button class="btn btn-sm" id="ogUp" style="margin-top:8px">Upload image</button>
+            </div>
+          </div>
+          <div class="hint">1200x630. Shows when the link is posted on Discord, X, Facebook. Replaces <code>og-image.png</code>.</div>
+        </div>
+      </div>
+      <div class="note" id="imgNote"></div>
+    </div>
 
     <div class="head"><h2>Front page</h2><div class="rule"></div></div>
     <div class="panel">
@@ -129,6 +171,13 @@ const REPO = 'vojak48956-glitch/haz33mn-dev';
 const FILE = 'content.json';
 const API  = 'https://api.github.com/repos/' + REPO + '/contents/' + FILE;
 const KEY  = 'haz33mn_panel_token';
+
+/* localStorage throws in a few contexts - never let that break the page */
+const store = {
+  get(){ try { return localStorage.getItem(KEY); } catch(e){ return null; } },
+  set(v){ try { localStorage.setItem(KEY, v); } catch(e){} },
+  clear(){ try { localStorage.removeItem(KEY); } catch(e){} }
+};
 
 let token = '', sha = '', data = { hero:{}, about:'', projects:[] };
 
@@ -256,6 +305,10 @@ function projectCard(p, i){
 function esc(s){ return String(s == null ? '' : s).replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
 
 function render(){
+  data.site = data.site || {};
+  $('siteTitle').value = data.site.title || '';
+  $('siteDesc').value  = data.site.description || '';
+  countDesc();
   $('heroTag').value   = data.hero.tag || '';
   $('heroTitle').value = data.hero.title || '';
   $('heroSub').value   = data.hero.subtitle || '';
@@ -266,6 +319,9 @@ function render(){
 }
 
 function collect(){
+  data.site = data.site || {};
+  data.site.title       = $('siteTitle').value.trim();
+  data.site.description = $('siteDesc').value.trim();
   data.hero.tag      = $('heroTag').value.trim();
   data.hero.title    = $('heroTitle').value.trim();
   data.hero.subtitle = $('heroSub').value.trim();
@@ -284,7 +340,7 @@ $('connectBtn').addEventListener('click', async () => {
   show($('loginNote'), 'Connecting...', 'info');
   try {
     await load();
-    if ($('remember').checked) localStorage.setItem(KEY, token);
+    if ($('remember').checked) store.set(token);
     clear($('loginNote'));
     $('loginView').classList.add('hide');
     $('editorView').classList.remove('hide');
@@ -307,6 +363,58 @@ $('addBtn').addEventListener('click', () => {
   last.querySelector('input').focus();
 });
 
+/* ---------- images ---------- */
+function countDesc(){
+  const n = $('siteDesc').value.length;
+  $('descCount').textContent = n + ' characters' + (n > 155 ? ' - a bit long' : '');
+}
+$('siteDesc').addEventListener('input', countDesc);
+
+function fileToB64(file){
+  return new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(',')[1]);
+    r.onerror = () => reject(new Error('could not read the file'));
+    r.readAsDataURL(file);
+  });
+}
+
+async function uploadImage(input, path, previewEl, btn){
+  const file = input.files && input.files[0];
+  if (!file) { show($('imgNote'), 'Pick an image file first.', 'err'); return; }
+  if (file.size > 2 * 1024 * 1024) { show($('imgNote'), 'That image is over 2 MB - make it smaller first.', 'err'); return; }
+  btn.disabled = true;
+  show($('imgNote'), 'Uploading ' + file.name + '...', 'info');
+  try {
+    const b64 = await fileToB64(file);
+    let existing = '';
+    try {
+      const cur = await gh('https://api.github.com/repos/' + REPO + '/contents/' + path + '?ref=main&t=' + Date.now());
+      existing = cur.sha;
+    } catch (e) { /* not there yet - fine */ }
+    const body = { message: 'Update ' + path + ' from panel', content: b64, branch: 'main' };
+    if (existing) body.sha = existing;
+    await gh('https://api.github.com/repos/' + REPO + '/contents/' + path, { method:'PUT', body: JSON.stringify(body) });
+    previewEl.src = path + '?t=' + Date.now();
+    previewEl.style.visibility = 'visible';
+    show($('imgNote'), path + ' updated. Give it a minute, then hard-refresh (Ctrl+F5) to see it.', 'ok');
+    input.value = '';
+  } catch (err) {
+    show($('imgNote'), 'Upload failed: ' + (err.message || err), 'err');
+  }
+  btn.disabled = false;
+}
+
+$('iconUp').addEventListener('click', () => uploadImage($('iconFile'), 'icon.png', $('iconPrev'), $('iconUp')));
+$('ogUp').addEventListener('click',  () => uploadImage($('ogFile'),  'og-image.png', $('ogPrev'),  $('ogUp')));
+
+[['iconFile','iconPrev'],['ogFile','ogPrev']].forEach(([f,p]) => {
+  $(f).addEventListener('change', e => {
+    const file = e.target.files && e.target.files[0];
+    if (file) { $(p).src = URL.createObjectURL(file); $(p).style.visibility = 'visible'; }
+  });
+});
+
 $('publishBtn').addEventListener('click', publish);
 
 $('reloadBtn').addEventListener('click', async () => {
@@ -319,13 +427,13 @@ $('reloadBtn').addEventListener('click', async () => {
 $('previewBtn').addEventListener('click', () => window.open('index.html', '_blank'));
 
 $('logoutBtn').addEventListener('click', () => {
-  localStorage.removeItem(KEY);
+  store.clear();
   location.reload();
 });
 
 /* auto-connect if a token is remembered */
 (async function(){
-  const saved = localStorage.getItem(KEY);
+  const saved = store.get();
   if (!saved) return;
   token = saved;
   try {
@@ -334,7 +442,7 @@ $('logoutBtn').addEventListener('click', () => {
     $('editorView').classList.remove('hide');
     $('connStatus').textContent = 'Connected to ' + REPO;
   } catch (err) {
-    localStorage.removeItem(KEY);
+    store.clear();
     show($('loginNote'), 'The saved token no longer works - paste a new one.', 'err');
   }
 })();
