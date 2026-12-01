@@ -379,14 +379,30 @@ function fileToB64(file){
   });
 }
 
-async function uploadImage(input, path, previewEl, btn){
+/* whatever the user picks (jpg, webp, png) is re-encoded as a real PNG,
+   so the file genuinely matches its .png name - browsers refuse favicons otherwise */
+async function toPng(file, maxSize){
+  const bmp = await createImageBitmap(file);
+  const scale = Math.min(1, maxSize / Math.max(bmp.width, bmp.height));
+  const w = Math.max(1, Math.round(bmp.width * scale));
+  const h = Math.max(1, Math.round(bmp.height * scale));
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  c.getContext('2d').drawImage(bmp, 0, 0, w, h);
+  const blob = await new Promise(res => c.toBlob(res, 'image/png'));
+  if (!blob) throw new Error('could not convert that image');
+  return blob;
+}
+
+async function uploadImage(input, path, previewEl, btn, maxSize){
   const file = input.files && input.files[0];
   if (!file) { show($('imgNote'), 'Pick an image file first.', 'err'); return; }
   if (file.size > 2 * 1024 * 1024) { show($('imgNote'), 'That image is over 2 MB - make it smaller first.', 'err'); return; }
   btn.disabled = true;
   show($('imgNote'), 'Uploading ' + file.name + '...', 'info');
   try {
-    const b64 = await fileToB64(file);
+    const png = await toPng(file, maxSize);
+    const b64 = await fileToB64(png);
     let existing = '';
     try {
       const cur = await gh('https://api.github.com/repos/' + REPO + '/contents/' + path + '?ref=main&t=' + Date.now());
@@ -405,8 +421,8 @@ async function uploadImage(input, path, previewEl, btn){
   btn.disabled = false;
 }
 
-$('iconUp').addEventListener('click', () => uploadImage($('iconFile'), 'icon.png', $('iconPrev'), $('iconUp')));
-$('ogUp').addEventListener('click',  () => uploadImage($('ogFile'),  'og-image.png', $('ogPrev'),  $('ogUp')));
+$('iconUp').addEventListener('click', () => uploadImage($('iconFile'), 'icon.png', $('iconPrev'), $('iconUp'), 512));
+$('ogUp').addEventListener('click',  () => uploadImage($('ogFile'),  'og-image.png', $('ogPrev'),  $('ogUp'), 1200));
 
 [['iconFile','iconPrev'],['ogFile','ogPrev']].forEach(([f,p]) => {
   $(f).addEventListener('change', e => {
