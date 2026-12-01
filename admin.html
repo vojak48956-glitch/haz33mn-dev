@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Site panel &middot; Haz33mn_Dev</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#0a0a0d;--surface:#121218;--surface-2:#1a1a22;--line:#26262f;--text:#ececf0;--muted:#8d8d9a;--accent:#7c6cff;--accent-2:#2dd4bf;--radius:14px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased}
+  h1,h2,h3{font-family:'Space Grotesk',system-ui,sans-serif}
+  .wrap{max-width:860px;margin:0 auto;padding:0 20px}
+  header{position:sticky;top:0;z-index:50;background:rgba(10,10,13,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:60px;gap:12px}
+  .logo{font-family:'Space Grotesk';font-weight:700;font-size:1.05rem}
+  .logo span{color:var(--accent)}
+  .status{font-size:.8rem;color:var(--muted)}
+  section{padding:30px 0}
+  .head{display:flex;align-items:baseline;gap:14px;margin:26px 0 16px}
+  .head h2{font-size:1.25rem;letter-spacing:-.02em}
+  .head .rule{flex:1;height:1px;background:var(--line)}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-bottom:16px}
+  label{display:block;font-size:.8rem;font-weight:600;margin-bottom:6px;color:#b9b9c4}
+  .field{margin-bottom:14px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:620px){.row{grid-template-columns:1fr}}
+  input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:9px;padding:10px 12px;font-family:inherit;font-size:.9rem}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+  textarea{resize:vertical;min-height:80px}
+  .btn{display:inline-block;padding:10px 18px;border-radius:10px;font-weight:600;font-size:.9rem;text-decoration:none;border:1px solid var(--line);background:none;color:var(--text);cursor:pointer;font-family:inherit;transition:border-color .15s,background .15s}
+  .btn:hover{border-color:var(--muted)}
+  .btn-primary{background:var(--accent);color:#fff;border:none}
+  .btn-primary:hover{background:#8b7cff}
+  .btn-primary:disabled{opacity:.5;cursor:default}
+  .btn-sm{padding:6px 11px;font-size:.78rem;border-radius:8px}
+  .btn-danger:hover{border-color:#ff6b6b;color:#ff8080}
+  .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
+  .card{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:12px}
+  .card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+  .card-head h3{font-size:1rem}
+  .tools{display:flex;gap:6px;flex-wrap:wrap}
+  .note{font-size:.86rem;margin-top:14px;padding:11px 13px;border-radius:9px;display:none}
+  .note.ok{display:block;background:rgba(45,212,191,.1);color:var(--accent-2)}
+  .note.err{display:block;background:rgba(255,99,99,.1);color:#ff8080}
+  .note.info{display:block;background:rgba(124,108,255,.12);color:#b4a9ff}
+  .hint{font-size:.8rem;color:var(--muted);margin-top:8px}
+  .hint a{color:var(--accent-2)}
+  .hide{display:none}
+  .sticky-save{position:sticky;bottom:0;background:rgba(10,10,13,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:14px 0;margin-top:24px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <div class="logo">Haz33mn<span>_Dev</span> &middot; panel</div>
+    <div class="status" id="connStatus">Not connected</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- LOGIN -->
+  <section id="loginView">
+    <div class="head"><h2>Connect</h2><div class="rule"></div></div>
+    <div class="panel">
+      <div class="field">
+        <label for="token">GitHub token</label>
+        <input id="token" type="password" placeholder="github_pat_..." autocomplete="off">
+        <div class="hint">
+          Fine-grained token for <strong>haz33mn-dev</strong> only, with <strong>Contents: Read and write</strong>.
+          Create one at <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens</a>.
+          It is stored in this browser only and sent straight to GitHub.
+        </div>
+      </div>
+      <div class="field">
+        <label><input type="checkbox" id="remember" style="width:auto;margin-right:8px" checked>Stay signed in on this device</label>
+      </div>
+      <button class="btn btn-primary" id="connectBtn">Connect</button>
+      <div class="note" id="loginNote"></div>
+    </div>
+  </section>
+
+  <!-- EDITOR -->
+  <section id="editorView" class="hide">
+
+    <div class="head"><h2>Front page</h2><div class="rule"></div></div>
+    <div class="panel">
+      <div class="field">
+        <label for="heroTag">Badge above the title</label>
+        <input id="heroTag" type="text" placeholder="Made in Godot">
+      </div>
+      <div class="field">
+        <label for="heroTitle">Big title</label>
+        <input id="heroTitle" type="text">
+        <div class="hint">Use &lt;br&gt; where you want the line to break.</div>
+      </div>
+      <div class="field">
+        <label for="heroSub">Line under the title</label>
+        <textarea id="heroSub" style="min-height:60px"></textarea>
+      </div>
+      <div class="field" style="margin-bottom:0">
+        <label for="aboutText">About text</label>
+        <textarea id="aboutText"></textarea>
+      </div>
+    </div>
+
+    <div class="head"><h2>Projects</h2><div class="rule"></div></div>
+    <div id="projects"></div>
+    <button class="btn" id="addBtn">+ Add project</button>
+
+    <div class="sticky-save">
+      <div class="bar">
+        <button class="btn btn-primary" id="publishBtn">Publish to the site</button>
+        <button class="btn" id="previewBtn">Preview</button>
+        <button class="btn" id="reloadBtn">Discard my changes</button>
+        <button class="btn btn-danger" id="logoutBtn">Sign out</button>
+      </div>
+      <div class="note" id="saveNote"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const REPO = 'vojak48956-glitch/haz33mn-dev';
+const FILE = 'content.json';
+const API  = 'https://api.github.com/repos/' + REPO + '/contents/' + FILE;
+const KEY  = 'haz33mn_panel_token';
+
+let token = '', sha = '', data = { hero:{}, about:'', projects:[] };
+
+const $ = id => document.getElementById(id);
+function show(el, msg, kind){ el.textContent = msg; el.className = 'note ' + kind; }
+function clear(el){ el.textContent = ''; el.className = 'note'; }
+
+/* ---------- base64 that survives accents and emoji ---------- */
+function toB64(str){
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin);
+}
+function fromB64(b64){
+  const bin = atob(b64.replace(/\s/g, ''));
+  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+/* ---------- GitHub ---------- */
+async function gh(url, options){
+  const res = await fetch(url, Object.assign({
+    headers: {
+      'Authorization': 'Bearer ' + token,
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
+    }
+  }, options || {}));
+  if (!res.ok) {
+    let detail = '';
+    try { detail = (await res.json()).message || ''; } catch(e){}
+    throw new Error(res.status + (detail ? ' - ' + detail : ''));
+  }
+  return res.json();
+}
+
+async function load(){
+  const file = await gh(API + '?ref=main&t=' + Date.now());
+  sha = file.sha;
+  data = JSON.parse(fromB64(file.content));
+  data.hero = data.hero || {};
+  data.projects = data.projects || [];
+  render();
+}
+
+async function publish(){
+  const btn = $('publishBtn');
+  btn.disabled = true;
+  show($('saveNote'), 'Publishing...', 'info');
+  collect();
+  try {
+    const res = await gh(API, {
+      method: 'PUT',
+      body: JSON.stringify({
+        message: 'Update site content from panel',
+        content: toB64(JSON.stringify(data, null, 2)),
+        sha: sha,
+        branch: 'main'
+      })
+    });
+    sha = res.content.sha;
+    show($('saveNote'), 'Published. The site updates in about a minute (GitHub rebuilds it).', 'ok');
+  } catch (err) {
+    const msg = String(err.message || err);
+    show($('saveNote'), msg.startsWith('409')
+      ? 'Someone (or you, in another tab) changed the file meanwhile. Hit "Discard my changes" to reload it, then redo your edits.'
+      : 'Could not publish: ' + msg, 'err');
+  }
+  btn.disabled = false;
+}
+
+/* ---------- rendering ---------- */
+function projectCard(p, i){
+  const d = document.createElement('div');
+  d.className = 'card';
+  d.dataset.index = i;
+  d.innerHTML = `
+    <div class="card-head">
+      <h3>${p.title ? p.title.replace(/</g,'&lt;') : 'New project'}</h3>
+      <div class="tools">
+        <button class="btn btn-sm" data-act="up" title="Move up">&uarr;</button>
+        <button class="btn btn-sm" data-act="down" title="Move down">&darr;</button>
+        <button class="btn btn-sm btn-danger" data-act="del">Delete</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="field"><label>Name</label><input data-f="title" type="text" value="${esc(p.title)}"></div>
+      <div class="field"><label>Platform / engine line</label><input data-f="engine" type="text" value="${esc(p.engine)}" placeholder="Godot 4 · PC"></div>
+    </div>
+    <div class="field"><label>Description</label><textarea data-f="description">${esc(p.description)}</textarea></div>
+    <div class="row">
+      <div class="field"><label>Badge</label>
+        <select data-f="status">
+          <option value="dev"${p.status !== 'out' ? ' selected' : ''}>In dev (orange)</option>
+          <option value="out"${p.status === 'out' ? ' selected' : ''}>Released (teal)</option>
+        </select>
+      </div>
+      <div class="field"><label>Badge text</label><input data-f="statusLabel" type="text" value="${esc(p.statusLabel)}" placeholder="On itch.io"></div>
+    </div>
+    <div class="row">
+      <div class="field" style="margin-bottom:0"><label>Download link</label><input data-f="link" type="url" value="${esc(p.link)}" placeholder="https://haz33mn.itch.io/... (leave empty if not out yet)"></div>
+      <div class="field" style="margin-bottom:0"><label>Button text</label><input data-f="linkLabel" type="text" value="${esc(p.linkLabel)}" placeholder="Get it on itch.io"></div>
+    </div>`;
+  d.querySelector('[data-f="title"]').addEventListener('input', e => {
+    d.querySelector('h3').textContent = e.target.value || 'New project';
+  });
+  d.querySelectorAll('button[data-act]').forEach(b => {
+    b.addEventListener('click', () => {
+      collect();
+      const idx = Number(d.dataset.index);
+      const act = b.dataset.act;
+      if (act === 'del') {
+        if (confirm('Delete "' + (data.projects[idx].title || 'this project') + '" from the site?')) data.projects.splice(idx, 1);
+      } else if (act === 'up' && idx > 0) {
+        [data.projects[idx-1], data.projects[idx]] = [data.projects[idx], data.projects[idx-1]];
+      } else if (act === 'down' && idx < data.projects.length - 1) {
+        [data.projects[idx+1], data.projects[idx]] = [data.projects[idx], data.projects[idx+1]];
+      }
+      render();
+    });
+  });
+  return d;
+}
+function esc(s){ return String(s == null ? '' : s).replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+function render(){
+  $('heroTag').value   = data.hero.tag || '';
+  $('heroTitle').value = data.hero.title || '';
+  $('heroSub').value   = data.hero.subtitle || '';
+  $('aboutText').value = data.about || '';
+  const box = $('projects');
+  box.innerHTML = '';
+  data.projects.forEach((p, i) => box.appendChild(projectCard(p, i)));
+}
+
+function collect(){
+  data.hero.tag      = $('heroTag').value.trim();
+  data.hero.title    = $('heroTitle').value.trim();
+  data.hero.subtitle = $('heroSub').value.trim();
+  data.about         = $('aboutText').value.trim();
+  data.projects = [...document.querySelectorAll('#projects .card')].map(card => {
+    const o = {};
+    card.querySelectorAll('[data-f]').forEach(f => o[f.dataset.f] = f.value.trim());
+    return o;
+  });
+}
+
+/* ---------- wiring ---------- */
+$('connectBtn').addEventListener('click', async () => {
+  token = $('token').value.trim();
+  if (!token) { show($('loginNote'), 'Paste your token first.', 'err'); return; }
+  show($('loginNote'), 'Connecting...', 'info');
+  try {
+    await load();
+    if ($('remember').checked) localStorage.setItem(KEY, token);
+    clear($('loginNote'));
+    $('loginView').classList.add('hide');
+    $('editorView').classList.remove('hide');
+    $('connStatus').textContent = 'Connected to ' + REPO;
+  } catch (err) {
+    const msg = String(err.message || err);
+    show($('loginNote'), msg.startsWith('401') ? 'That token was rejected. Check you copied all of it and it has not expired.'
+      : msg.startsWith('404') ? 'Cannot see the file. The token probably lacks Contents access to this repo.'
+      : 'Could not connect: ' + msg, 'err');
+  }
+});
+
+$('addBtn').addEventListener('click', () => {
+  collect();
+  data.projects.push({ title:'', status:'dev', statusLabel:'In dev', description:'', engine:'', link:'', linkLabel:'Download soon' });
+  render();
+  const cards = document.querySelectorAll('#projects .card');
+  const last = cards[cards.length - 1];
+  last.scrollIntoView({ behavior:'smooth', block:'center' });
+  last.querySelector('input').focus();
+});
+
+$('publishBtn').addEventListener('click', publish);
+
+$('reloadBtn').addEventListener('click', async () => {
+  if (!confirm('Throw away everything you changed since the last publish?')) return;
+  show($('saveNote'), 'Reloading...', 'info');
+  try { await load(); show($('saveNote'), 'Reloaded what is currently live.', 'ok'); }
+  catch (err) { show($('saveNote'), 'Could not reload: ' + err.message, 'err'); }
+});
+
+$('previewBtn').addEventListener('click', () => window.open('index.html', '_blank'));
+
+$('logoutBtn').addEventListener('click', () => {
+  localStorage.removeItem(KEY);
+  location.reload();
+});
+
+/* auto-connect if a token is remembered */
+(async function(){
+  const saved = localStorage.getItem(KEY);
+  if (!saved) return;
+  token = saved;
+  try {
+    await load();
+    $('loginView').classList.add('hide');
+    $('editorView').classList.remove('hide');
+    $('connStatus').textContent = 'Connected to ' + REPO;
+  } catch (err) {
+    localStorage.removeItem(KEY);
+    show($('loginNote'), 'The saved token no longer works - paste a new one.', 'err');
+  }
+})();
+
+window.addEventListener('beforeunload', e => {
+  if (!$('editorView').classList.contains('hide')) { e.preventDefault(); e.returnValue = ''; }
+});
+</script>
+</body>
+</html>
