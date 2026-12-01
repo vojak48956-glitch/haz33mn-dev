@@ -424,7 +424,7 @@ $('reloadBtn').addEventListener('click', async () => {
   catch (err) { show($('saveNote'), 'Could not reload: ' + err.message, 'err'); }
 });
 
-$('previewBtn').addEventListener('click', () => window.open('index.html', '_blank'));
+$('previewBtn').addEventListener('click', () => window.open('/', '_blank'));
 
 $('logoutBtn').addEventListener('click', () => {
   store.clear();
