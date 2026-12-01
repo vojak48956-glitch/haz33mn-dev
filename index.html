@@ -234,6 +234,10 @@
 /* Content comes from content.json so it can be edited from admin.html.
    If that fetch fails, whatever is already in the HTML below stays visible. */
 (function(){
+  /* keep the address bar on the bare domain, not /index.html */
+  if (location.pathname.endsWith('index.html')) {
+    try { history.replaceState(null, '', location.pathname.replace(/index\.html$/, '') + location.search + location.hash); } catch (e) {}
+  }
   function esc(s){ return String(s||"").replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
   function setMeta(attr, key, value){
     var el = document.querySelector("meta[" + attr + "=\"" + key + "\"]");
