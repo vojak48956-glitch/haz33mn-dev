@@ -36,6 +36,15 @@
       "statusLabel": "In dev",
       "link": "",
       "linkLabel": "Download soon"
+    },
+    {
+      "title": "SlowMotion FPS",
+      "engine": "Unreal Engine 5",
+      "description": "Get your gun, Activate Slow Motion, And KILL to go to next level.",
+      "status": "dev",
+      "statusLabel": "In dev",
+      "link": "",
+      "linkLabel": "Download soon"
     }
   ]
 }
