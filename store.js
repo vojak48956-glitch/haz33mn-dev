@@ -9,7 +9,9 @@
  *     <a class="hz-free" href="downloads/game.zip" download>Download</a>
  *     <a class="hz-support" href="#">Support me</a>
  *
- * data-game must match a key in CONFIG.games and in store.gs.
+ * data-game must match a key in store.gs. Name and price come from the button's
+ * data-name / data-price when present (index.html sets them from content.json),
+ * otherwise from CONFIG.games below.
  */
 (function () {
   'use strict';
@@ -116,9 +118,14 @@
 
   /* ---------------- the buy modal ------------------------------------ */
 
-  function openBuy(gameId) {
-    var game = CONFIG.games[gameId];
-    if (!game) { console.warn('[hz] unknown game:', gameId); return; }
+  function openBuy(gameId, btn) {
+    var cfg = CONFIG.games[gameId] || {};
+    var game = {
+      name:     (btn && btn.dataset.name)     || cfg.name     || gameId,
+      price:    (btn && btn.dataset.price)    || cfg.price,
+      currency: (btn && btn.dataset.currency) || cfg.currency || 'EUR'
+    };
+    if (!game.price) { console.warn('[hz] no price set for game:', gameId); return; }
 
     var ref = makeRef();
     var overlay = el('div', 'hz-overlay' + (pageIsLight() ? ' hz-light' : ''));
@@ -218,7 +225,7 @@
     var buy = e.target.closest('.hz-buy');
     if (buy) {
       e.preventDefault();
-      openBuy(buy.dataset.game);
+      openBuy(buy.dataset.game, buy);
       return;
     }
     var support = e.target.closest('.hz-support');
