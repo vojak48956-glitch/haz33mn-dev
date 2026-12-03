@@ -281,6 +281,10 @@ function projectCard(p, i){
     <div class="row">
       <div class="field" style="margin-bottom:0"><label>Download link</label><input data-f="link" type="url" value="${esc(p.link)}" placeholder="https://haz33mn.itch.io/... (leave empty if not out yet)"></div>
       <div class="field" style="margin-bottom:0"><label>Button text</label><input data-f="linkLabel" type="text" value="${esc(p.linkLabel)}" placeholder="Get it on itch.io"></div>
+    </div>
+    <div class="row">
+      <div class="field" style="margin-bottom:0"><label>Game ID</label><input data-f="gameId" type="text" value="${esc(p.gameId)}" placeholder="pacenote-rally (must match store.gs)"></div>
+      <div class="field" style="margin-bottom:0"><label>Price in EUR</label><input data-f="price" type="text" value="${esc(p.price)}" placeholder="leave empty if free"></div>
     </div>`;
   d.querySelector('[data-f="title"]').addEventListener('input', e => {
     d.querySelector('h3').textContent = e.target.value || 'New project';
@@ -355,7 +359,7 @@ $('connectBtn').addEventListener('click', async () => {
 
 $('addBtn').addEventListener('click', () => {
   collect();
-  data.projects.push({ title:'', status:'dev', statusLabel:'In dev', description:'', engine:'', link:'', linkLabel:'Download soon' });
+  data.projects.push({ title:'', status:'dev', statusLabel:'In dev', description:'', engine:'', link:'', linkLabel:'Download soon', gameId:'', price:'' });
   render();
   const cards = document.querySelectorAll('#projects .card');
   const last = cards[cards.length - 1];
