@@ -18,7 +18,7 @@
 
   var CONFIG = {
     // Paste your Apps Script /exec URL here after deploying store.gs
-    webAppUrl:  'PASTE_YOUR_APPS_SCRIPT_EXEC_URL_HERE',
+    webAppUrl:  'https://script.google.com/macros/s/AKfycbxJ8f77TmSTq6YBF9VQFnhaJvManHJtUBTQops_ppm6-KxQOXm1qjJZ-mtpTQRiMCmXcQ/exec',
     revolutUrl: 'https://revolut.me/viktor_c4_cpb4',
 
     // Must match the games in store.gs
@@ -192,7 +192,7 @@
 
       fetch(CONFIG.webAppUrl, {
         method: 'POST',
-        body: JSON.stringify({ gameId: gameId, email: email, ref: ref })
+        body: JSON.stringify({ gameId: gameId, email: email, ref: ref, price: game.price })
       })
       .then(function (r) { return r.json(); })
       .then(function (res) {
