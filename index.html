@@ -112,6 +112,12 @@
   }
   a.dl:hover{background:var(--surface-2);border-color:var(--accent)}
   .dl.soon{opacity:.42}
+  .dl-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+  .dl-row .dl{margin-top:0}
+  button.dl{font-family:inherit;background:none;color:inherit;cursor:pointer}
+  button.dl.buy{background:var(--accent);border-color:var(--accent);color:#fff}
+  button.dl.buy:hover{filter:brightness(1.12)}
+  .hz-modal{--hz-bg:var(--surface);--hz-fg:var(--text);--hz-accent:var(--accent)}
   .form-wrap{
     background:var(--surface);border:1px solid var(--line);
     border-radius:var(--radius);padding:26px;max-width:620px;
@@ -248,10 +254,13 @@
     var link = p.link
       ? "<a class=\"dl\" href=\"" + esc(p.link) + "\" target=\"_blank\" rel=\"noopener\">" + esc(p.linkLabel || "Download") + "</a>"
       : "<span class=\"dl soon\">" + esc(p.linkLabel || "Download soon") + "</span>";
+    var buy = (p.price && p.gameId)
+      ? "<button type=\"button\" class=\"dl buy hz-buy\" data-game=\"" + esc(p.gameId) + "\" data-name=\"" + esc(p.title) + "\" data-price=\"" + esc(p.price) + "\">Buy &mdash; &euro;" + esc(p.price) + "</button>"
+      : "";
     return "<div class=\"card\">" +
       "<div class=\"card-top\"><h3>" + esc(p.title) + "</h3>" + pill + "</div>" +
       "<p>" + esc(p.description) + "</p>" +
-      "<div class=\"engine\">" + esc(p.engine) + "</div>" + link + "</div>";
+      "<div class=\"engine\">" + esc(p.engine) + "</div>" + "<div class=\"dl-row\">" + buy + link + "</div></div>";
   }
   fetch("content.json?v=" + Date.now())
     .then(function(r){ if(!r.ok) throw new Error("no content.json"); return r.json(); })
@@ -299,5 +308,6 @@
     btn.textContent = 'Send it';
   });
 </script>
+<script src="store.js"></script>
 </body>
 </html>
