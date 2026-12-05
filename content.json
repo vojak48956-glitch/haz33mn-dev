@@ -17,7 +17,9 @@
       "status": "out",
       "statusLabel": "On itch.io",
       "link": "https://haz33mn.itch.io/laststop",
-      "linkLabel": "Get it on itch.io"
+      "linkLabel": "Get it on itch.io",
+      "gameId": "",
+      "price": ""
     },
     {
       "title": "Pacenote Rally",
@@ -26,16 +28,9 @@
       "status": "out",
       "statusLabel": "On itch.io",
       "link": "https://haz33mn.itch.io/pacenote-rally",
-      "linkLabel": "Get it on itch.io"
-    },
-    {
-      "title": "Notegrinder",
-      "engine": "VST3 · FL Studio · Windows",
-      "description": "Drop in audio, get MIDI back. Built to run as a real VST3 plugin inside your DAW instead of a separate app.",
-      "status": "dev",
-      "statusLabel": "In dev",
-      "link": "",
-      "linkLabel": "Download soon"
+      "linkLabel": "Get it on itch.io",
+      "gameId": "",
+      "price": ""
     },
     {
       "title": "SlowMotion FPS",
@@ -44,7 +39,9 @@
       "status": "dev",
       "statusLabel": "In dev",
       "link": "",
-      "linkLabel": "Download soon"
+      "linkLabel": "Download soon",
+      "gameId": "",
+      "price": ""
     }
   ]
 }
