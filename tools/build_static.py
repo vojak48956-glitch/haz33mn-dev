@@ -23,7 +23,7 @@ for p in data.get("projects", []):
     pill = '<span class="pill%s">%s</span>' % (
         " out" if out else "",
         esc(p.get("statusLabel") or ("Out now" if out else "In dev")))
-    hosted = [f for f in p.get("files", []) if f.get("url")]
+    hosted = [f for f in p.get("files", []) if f.get("url") or f.get("parts")]
     if hosted:
         action = '<span class="dl">Download</span>'
     elif p.get("link"):
@@ -57,7 +57,7 @@ for i, p in enumerate(data.get("projects", []), 1):
                    "https://schema.org/InStock" if p.get("status") == "out"
                    else "https://schema.org/PreOrder"},
     }
-    hosted = [f for f in p.get("files", []) if f.get("url")]
+    hosted = [f for f in p.get("files", []) if f.get("url") or f.get("parts")]
     if hosted:
         game["downloadUrl"] = SITE
     elif p.get("link"):

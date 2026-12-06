@@ -111,7 +111,12 @@
   .hz-light .hz-steps code{background:rgba(0,0,0,.07)}
   .hz-warn{font-size:12.5px;line-height:1.5;opacity:.7;margin:0 0 16px;
     border-left:2px solid rgba(255,255,255,.2);padding-left:10px}
-  .hz-light .hz-warn{border-left-color:rgba(0,0,0,.2)}`;
+  .hz-light .hz-warn{border-left-color:rgba(0,0,0,.2)}
+  .hz-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin:4px 0 10px}
+  .hz-light .hz-bar{background:rgba(0,0,0,.1)}
+  .hz-bar i{display:block;height:100%;width:0;border-radius:99px;
+    background:var(--hz-accent,#16a34a);transition:width .25s ease}
+  .hz-prog{display:flex;justify-content:space-between;font-size:12.5px;opacity:.7;margin-bottom:14px}`;
 
   var style = document.createElement('style');
   style.textContent = css;
@@ -148,6 +153,58 @@
     return m ? 'https://drive.usercontent.google.com/download?id=' + m[1] + '&export=download&confirm=t' : url;
   }
 
+  function fmtMB(n) {
+    return (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + ' MB';
+  }
+
+  /* A build too large for one file is stored as parts and put back together
+     here. Where the browser supports it the parts are streamed straight to
+     disk, so a 140 MB download never sits in memory. */
+  function fetchParts(f, onProgress, signal) {
+    var total = f.bytes || 0;
+    var done = 0;
+
+    function pump(writer, i) {
+      if (i >= f.parts.length) return Promise.resolve();
+      return fetch(f.parts[i], { signal: signal }).then(function (r) {
+        if (!r.ok) throw new Error('part ' + (i + 1) + ' failed (' + r.status + ')');
+        var reader = r.body.getReader();
+        return (function read() {
+          return reader.read().then(function (res) {
+            if (res.done) return;
+            done += res.value.byteLength;
+            onProgress(done, total);
+            return Promise.resolve(writer(res.value)).then(read);
+          });
+        })();
+      }).then(function () { return pump(writer, i + 1); });
+    }
+
+    // Preferred path: write to a file the visitor picks, chunk by chunk.
+    if (window.showSaveFilePicker) {
+      return window.showSaveFilePicker({ suggestedName: f.filename })
+        .then(function (handle) { return handle.createWritable(); })
+        .then(function (stream) {
+          return pump(function (chunk) { return stream.write(chunk); }, 0)
+            .then(function () { return stream.close(); })
+            .then(function () { return 'saved'; })
+            .catch(function (e) { try { stream.abort(); } catch (x) {} throw e; });
+        });
+    }
+
+    // Fallback: collect the parts, then hand over one blob.
+    var chunks = [];
+    return pump(function (chunk) { chunks.push(chunk); }, 0).then(function () {
+      var url = URL.createObjectURL(new Blob(chunks, { type: 'application/zip' }));
+      chunks = null;
+      var a = document.createElement('a');
+      a.href = url; a.download = f.filename || 'download.zip';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+      return 'blob';
+    });
+  }
+
   function sameOrigin(url) {
     try { return new URL(url, location.href).origin === location.origin; }
     catch (e) { return false; }
@@ -171,7 +228,8 @@
   };
 
   function steps(file) {
-    var zip = /\.zip($|\?)/i.test(file.url || '');
+    /* a split build arrives as the zip named in filename, not as file.url */
+    var zip = /\.zip($|\?)/i.test(file.url || file.filename || '');
     var out = [];
     if (zip) out.push('Unzip the folder anywhere you like &mdash; keep all the files together.');
     if (file.os === 'windows') {
@@ -381,7 +439,7 @@
   function openDownload(btn) {
     var files;
     try { files = JSON.parse(btn.dataset.files || '[]'); } catch (e) { files = []; }
-    files = files.filter(function (f) { return f && f.url; });
+    files = files.filter(function (f) { return f && (f.url || (f.parts && f.parts.length)); });
     if (!files.length) { console.warn('[hz] no files for', btn.dataset.name); return; }
 
     var name = btn.dataset.name || 'this game';
@@ -410,20 +468,28 @@
 
       files.forEach(function (f) {
         var meta = OS_META[f.os] || { label: f.label || 'Download', ico: '\u2193' };
-        var a = document.createElement('a');
+        var multi = !!(f.parts && f.parts.length);
+        var a = document.createElement(multi ? 'button' : 'a');
         a.className = 'hz-file' + (f.os && f.os === mine ? ' hz-rec' : '');
-        a.href = directUrl(f.url);
-        a.setAttribute('download', '');
-        /* Same-origin files download in place. Cross-origin hosts ignore the
-           download attribute and would navigate the page away, so those are
-           fetched in a throwaway tab instead. */
-        if (!sameOrigin(a.href)) { a.target = '_blank'; a.rel = 'noopener'; }
+        if (multi) {
+          a.type = 'button';
+        } else {
+          a.href = directUrl(f.url);
+          a.setAttribute('download', '');
+          /* Same-origin files download in place. Cross-origin hosts ignore the
+             download attribute and would navigate the page away, so those are
+             fetched in a throwaway tab instead. */
+          if (!sameOrigin(a.href)) { a.target = '_blank'; a.rel = 'noopener'; }
+        }
         a.innerHTML =
           '<span class="hz-file-ico">' + meta.ico + '</span>' +
           '<span class="hz-file-txt"><b>' + (f.label || meta.label) + '</b>' +
           '<span>' + (f.size ? f.size : '') +
           (f.os && f.os === mine ? (f.size ? ' &middot; ' : '') + 'your system' : '') + '</span></span>';
-        a.addEventListener('click', function () { setTimeout(function () { started(f); }, 150); });
+        a.addEventListener('click', function () {
+          if (multi) { transfer(f); }
+          else { setTimeout(function () { started(f); }, 150); }
+        });
         wrap.appendChild(a);
       });
 
@@ -433,6 +499,56 @@
           'these are the ones that exist so far.'));
       }
       wrap.querySelector('.hz-x').onclick = shut;
+    }
+
+    /* --- step 1b: a split build, put back together as it arrives --- */
+    function transfer(f) {
+      var ctrl = window.AbortController ? new AbortController() : null;
+      wrap.innerHTML =
+        '<h3>' + (f.label || '') + ' build</h3>' +
+        '<p class="hz-sub">' + name + '</p>' +
+        '<div class="hz-bar"><i></i></div>' +
+        '<div class="hz-prog"><span class="hz-pct">Starting&hellip;</span>' +
+        '<span class="hz-amt"></span></div>' +
+        '<p class="hz-warn">This build is delivered in ' + f.parts.length +
+          ' parts and joined back together here. Keep this tab open until it finishes.</p>';
+      var cancel = el('button', 'hz-skip', 'Cancel');
+      cancel.type = 'button';
+      cancel.onclick = function () { if (ctrl) ctrl.abort(); pick(); };
+      wrap.appendChild(cancel);
+
+      var bar = wrap.querySelector('.hz-bar i');
+      var pct = wrap.querySelector('.hz-pct');
+      var amt = wrap.querySelector('.hz-amt');
+
+      fetchParts(f, function (done, total) {
+        if (total) {
+          var p = Math.min(100, Math.round(done / total * 100));
+          bar.style.width = p + '%';
+          pct.textContent = p + '%';
+        } else {
+          pct.textContent = 'Downloading\u2026';
+        }
+        amt.textContent = fmtMB(done) + (total ? ' of ' + fmtMB(total) : '');
+      }, ctrl && ctrl.signal)
+      .then(function () { started(f); })
+      .catch(function (e) {
+        if (e && (e.name === 'AbortError' || e.name === 'NotAllowedError')) { pick(); return; }
+        wrap.innerHTML =
+          '<button class="hz-x" aria-label="Close">&times;</button>' +
+          '<h3>Download failed</h3>' +
+          '<p class="hz-sub">' + (f.label || '') + ' &mdash; ' + name + '</p>' +
+          '<p class="hz-warn">' + String(e && e.message || e) +
+            '. Your connection may have dropped. Try again' +
+            (btn.dataset.fallback ? ', or get it from the <a href="' + btn.dataset.fallback +
+              '" target="_blank" rel="noopener" style="color:inherit">itch.io mirror</a>' : '') +
+            '.</p>';
+        var again = el('button', 'hz-btn hz-dl', 'Try again');
+        again.type = 'button';
+        again.onclick = function () { transfer(f); };
+        wrap.appendChild(again);
+        wrap.querySelector('.hz-x').onclick = shut;
+      });
     }
 
     /* --- step 2: download running, show what to do with it --- */
@@ -460,7 +576,7 @@
       wrap.querySelector('.hz-x').onclick = shut;
     }
 
-    if (files.length === 1) {
+    if (files.length === 1 && !(files[0].parts && files[0].parts.length)) {
       // one build only: start it immediately, no pointless menu
       var only = files[0];
       var a = document.createElement('a');

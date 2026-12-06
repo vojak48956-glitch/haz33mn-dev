@@ -15,7 +15,7 @@
       "engine": "Godot 4 · PC",
       "description": "Online co-op retro horror. Night shift at a gas station — serve customers, follow the rules, and don't think too hard about The Regular.",
       "status": "out",
-      "statusLabel": "On itch.io",
+      "statusLabel": "Out now",
       "link": "https://haz33mn.itch.io/laststop",
       "linkLabel": "Get it on itch.io",
       "gameId": "",
@@ -25,15 +25,27 @@
           "os": "windows",
           "label": "Windows",
           "url": "",
-          "size": "213 MB",
-          "exec": ""
+          "size": "140 MB",
+          "exec": "",
+          "parts": [
+            "downloads/LastStop_Windows.zip.part00",
+            "downloads/LastStop_Windows.zip.part01"
+          ],
+          "bytes": 146344667,
+          "filename": "LastStop_Windows.zip"
         },
         {
           "os": "linux",
           "label": "Linux",
           "url": "",
-          "size": "179 MB",
-          "exec": "LastStop.x86_64"
+          "size": "130 MB",
+          "exec": "LastStop.x86_64",
+          "parts": [
+            "downloads/LastStop_Linux.zip.part00",
+            "downloads/LastStop_Linux.zip.part01"
+          ],
+          "bytes": 136765032,
+          "filename": "LastStop_Linux.zip"
         }
       ]
     },
