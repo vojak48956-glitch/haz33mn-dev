@@ -6,7 +6,9 @@
  *
  * Then mark up your buttons:
  *     <button class="hz-buy" data-game="last-stop">Buy — €3</button>
- *     <a class="hz-free" href="downloads/game.zip" download>Download</a>
+ *     <a class="hz-free" data-name="Game name" href="downloads/game.zip" download>Download</a>
+ *         ^ free download: shows the support panel first, then goes through to the file.
+ *           Visitors can tick "don't ask again" (stored in localStorage as hz-skip-support).
  *     <a class="hz-support" href="#">Support me</a>
  *
  * data-game must match a key in store.gs. Name and price come from the button's
@@ -75,7 +77,41 @@
   .hz-light .hz-modal{--hz-bg:#fff;--hz-fg:#15161a;border-color:rgba(0,0,0,.12)}
   .hz-light .hz-num,.hz-light .hz-ref{background:rgba(0,0,0,.05)}
   .hz-light .hz-ref{border-color:rgba(0,0,0,.2)}
-  .hz-light .hz-input{border-color:rgba(0,0,0,.2);background:rgba(0,0,0,.03)}`;
+  .hz-light .hz-input{border-color:rgba(0,0,0,.2);background:rgba(0,0,0,.03)}
+  .hz-support-note{font-size:14px;line-height:1.5;opacity:.85;margin:0 0 18px}
+  .hz-btn.hz-dl{background:var(--hz-accent,#16a34a);color:#fff;margin-bottom:10px}
+  .hz-btn.hz-tip{background:#0075eb;color:#fff;margin-bottom:10px}
+  .hz-skip{display:block;width:100%;text-align:center;background:none;border:0;font:inherit;
+    font-size:13px;opacity:.55;cursor:pointer;padding:6px;color:inherit}
+  .hz-skip:hover{opacity:.9;text-decoration:underline}
+  .hz-remember{display:flex;align-items:center;gap:8px;font-size:12.5px;opacity:.6;
+    margin:14px 0 0;cursor:pointer}
+  .hz-remember input{margin:0;accent-color:var(--hz-accent,#16a34a)}
+  .hz-file{display:flex;align-items:center;gap:12px;width:100%;box-sizing:border-box;
+    text-align:left;font:inherit;padding:12px 14px;margin-bottom:8px;border-radius:10px;
+    border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);
+    color:inherit;cursor:pointer;text-decoration:none;transition:border-color .15s,background .15s}
+  .hz-file:hover{border-color:var(--hz-accent,#16a34a);background:rgba(255,255,255,.08)}
+  .hz-file.hz-rec{border-color:var(--hz-accent,#16a34a);background:rgba(22,163,74,.12)}
+  .hz-file-ico{flex:0 0 auto;font-size:18px;width:22px;text-align:center}
+  .hz-file-txt{flex:1;min-width:0}
+  .hz-file-txt b{display:block;font-size:14.5px;font-weight:600}
+  .hz-file-txt span{display:block;font-size:12px;opacity:.6;margin-top:1px}
+  .hz-light .hz-file{border-color:rgba(0,0,0,.16);background:rgba(0,0,0,.03)}
+  .hz-light .hz-file:hover{background:rgba(0,0,0,.06)}
+  .hz-steps{margin:0 0 16px;padding:0;list-style:none;counter-reset:hzs}
+  .hz-steps li{counter-increment:hzs;position:relative;padding-left:28px;margin-bottom:10px;
+    font-size:13.5px;line-height:1.5;opacity:.88}
+  .hz-steps li::before{content:counter(hzs);position:absolute;left:0;top:0;width:20px;height:20px;
+    border-radius:50%;background:rgba(255,255,255,.1);font-size:11px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;opacity:.9}
+  .hz-light .hz-steps li::before{background:rgba(0,0,0,.07)}
+  .hz-steps code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;
+    background:rgba(255,255,255,.1);padding:1px 5px;border-radius:4px}
+  .hz-light .hz-steps code{background:rgba(0,0,0,.07)}
+  .hz-warn{font-size:12.5px;line-height:1.5;opacity:.7;margin:0 0 16px;
+    border-left:2px solid rgba(255,255,255,.2);padding-left:10px}
+  .hz-light .hz-warn{border-left-color:rgba(0,0,0,.2)}`;
 
   var style = document.createElement('style');
   style.textContent = css;
@@ -103,6 +139,55 @@
       node = node.parentElement;
     }
     return true;
+  }
+
+  // A Google Drive "share" link is an HTML page, not the file. Rewrite it so the
+  // browser gets the bytes. Anything else is passed through untouched.
+  function directUrl(url) {
+    var m = String(url || '').match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?[^#]*id=)([\w-]{20,})/);
+    return m ? 'https://drive.usercontent.google.com/download?id=' + m[1] + '&export=download&confirm=t' : url;
+  }
+
+  function sameOrigin(url) {
+    try { return new URL(url, location.href).origin === location.origin; }
+    catch (e) { return false; }
+  }
+
+  function guessOS() {
+    var p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || '';
+    var u = navigator.userAgent || '';
+    if (/Win/i.test(p) || /Windows/i.test(u)) return 'windows';
+    if (/Android/i.test(u)) return 'android';
+    if (/Mac/i.test(p) || /Mac OS X/i.test(u)) return 'mac';
+    if (/Linux|X11/i.test(p) || /Linux/i.test(u)) return 'linux';
+    return '';
+  }
+
+  var OS_META = {
+    windows: { label: 'Windows', ico: '\u229E' },
+    linux:   { label: 'Linux',   ico: '\u25B3' },
+    mac:     { label: 'macOS',   ico: '\u2318' },
+    android: { label: 'Android', ico: '\u25A2' }
+  };
+
+  function steps(file) {
+    var zip = /\.zip($|\?)/i.test(file.url || '');
+    var out = [];
+    if (zip) out.push('Unzip the folder anywhere you like &mdash; keep all the files together.');
+    if (file.os === 'windows') {
+      out.push(zip ? 'Open the folder and run the <code>.exe</code>.'
+                   : 'Run the file you just downloaded &mdash; it is the whole game, nothing to install.');
+      out.push('Windows may show a blue "unrecognised app" screen. Click <b>More info</b> &rarr; ' +
+               '<b>Run anyway</b> &mdash; that appears because I haven\'t paid for a code-signing ' +
+               'certificate, not because anything is wrong with the file.');
+    } else if (file.os === 'linux') {
+      out.push('Make it executable: <code>chmod +x ' + (file.exec || 'the game file') + '</code>');
+      out.push('Run it from the terminal or your file manager.');
+    } else {
+      out.push(zip ? 'Open the folder and run the game file.'
+                   : 'Run the file you just downloaded.');
+    }
+    return out;
   }
 
   function makeRef() {
@@ -219,6 +304,178 @@
     setTimeout(function () { input.focus(); }, 200);
   }
 
+  /* ---------------- the support panel (free downloads) --------------- */
+
+  var SKIP_KEY = 'hz-skip-support';
+
+  function skipSupport() {
+    try { return localStorage.getItem(SKIP_KEY) === '1'; } catch (e) { return false; }
+  }
+
+  function openSupport(link) {
+    var name = link.dataset.name || '';
+    var overlay = el('div', 'hz-overlay' + (pageIsLight() ? ' hz-light' : ''));
+    var modal = el('div', 'hz-modal');
+    var wrap = el('div', 'hz-wrap');
+
+    // Rebuild the original link as a real anchor so the download behaves normally.
+    var go = document.createElement('a');
+    go.className = 'hz-btn hz-dl';
+    go.textContent = link.dataset.goLabel || 'Continue to download';
+    go.href = link.getAttribute('href');
+    if (link.getAttribute('target')) go.target = link.getAttribute('target');
+    if (link.getAttribute('rel')) go.rel = link.getAttribute('rel');
+    if (link.hasAttribute('download')) go.setAttribute('download', link.getAttribute('download') || '');
+
+    wrap.innerHTML =
+      '<button class="hz-x" aria-label="Close">&times;</button>' +
+      '<h3>' + (name ? name + ' is free' : 'This one is free') + '</h3>' +
+      '<p class="hz-sub">No price, no catch.</p>' +
+      '<p class="hz-support-note">I make these on my own in my spare time. The download is yours ' +
+        'either way &mdash; but if you want to chip in a couple of euros, it goes straight back ' +
+        'into the next one.</p>' +
+      '<a class="hz-btn hz-tip" href="' + CONFIG.revolutUrl + '" target="_blank" rel="noopener">' +
+        'Support me &mdash; any amount</a>';
+
+    wrap.appendChild(go);
+
+    var skip = el('button', 'hz-skip', 'No thanks, take me to the download');
+    skip.type = 'button';
+    wrap.appendChild(skip);
+
+    var remember = el('label', 'hz-remember',
+      '<input type="checkbox"> Don\'t ask me again on this device');
+    wrap.appendChild(remember);
+
+    modal.appendChild(wrap);
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+    requestAnimationFrame(function () { overlay.classList.add('hz-on'); });
+
+    function remember_choice() {
+      if (remember.querySelector('input').checked) {
+        try { localStorage.setItem(SKIP_KEY, '1'); } catch (e) {}
+      }
+    }
+
+    go.addEventListener('click', function () {
+      remember_choice();
+      setTimeout(function () { close(overlay); }, 120);
+    });
+
+    skip.onclick = function () {
+      remember_choice();
+      close(overlay);
+      go.click();
+    };
+
+    wrap.querySelector('.hz-x').onclick = function () { remember_choice(); close(overlay); };
+    overlay.onclick = function (e) { if (e.target === overlay) { remember_choice(); close(overlay); } };
+    document.addEventListener('keydown', function esc(e) {
+      if (e.key === 'Escape') { close(overlay); document.removeEventListener('keydown', esc); }
+    });
+  }
+
+  /* ---------------- the download panel (hosted files) ---------------- */
+
+  function openDownload(btn) {
+    var files;
+    try { files = JSON.parse(btn.dataset.files || '[]'); } catch (e) { files = []; }
+    files = files.filter(function (f) { return f && f.url; });
+    if (!files.length) { console.warn('[hz] no files for', btn.dataset.name); return; }
+
+    var name = btn.dataset.name || 'this game';
+    var mine = guessOS();
+    var overlay = el('div', 'hz-overlay' + (pageIsLight() ? ' hz-light' : ''));
+    var modal = el('div', 'hz-modal');
+    var wrap = el('div', 'hz-wrap');
+    modal.appendChild(wrap);
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+    requestAnimationFrame(function () { overlay.classList.add('hz-on'); });
+
+    function shut() { close(overlay); }
+    overlay.onclick = function (e) { if (e.target === overlay) shut(); };
+    document.addEventListener('keydown', function esc(e) {
+      if (e.key === 'Escape') { shut(); document.removeEventListener('keydown', esc); }
+    });
+
+    /* --- step 1: pick a build --- */
+    function pick() {
+      var html =
+        '<button class="hz-x" aria-label="Close">&times;</button>' +
+        '<h3>Download ' + name + '</h3>' +
+        '<p class="hz-sub">Free &mdash; straight from here, no other site.</p>';
+      wrap.innerHTML = html;
+
+      files.forEach(function (f) {
+        var meta = OS_META[f.os] || { label: f.label || 'Download', ico: '\u2193' };
+        var a = document.createElement('a');
+        a.className = 'hz-file' + (f.os && f.os === mine ? ' hz-rec' : '');
+        a.href = directUrl(f.url);
+        a.setAttribute('download', '');
+        /* Same-origin files download in place. Cross-origin hosts ignore the
+           download attribute and would navigate the page away, so those are
+           fetched in a throwaway tab instead. */
+        if (!sameOrigin(a.href)) { a.target = '_blank'; a.rel = 'noopener'; }
+        a.innerHTML =
+          '<span class="hz-file-ico">' + meta.ico + '</span>' +
+          '<span class="hz-file-txt"><b>' + (f.label || meta.label) + '</b>' +
+          '<span>' + (f.size ? f.size : '') +
+          (f.os && f.os === mine ? (f.size ? ' &middot; ' : '') + 'your system' : '') + '</span></span>';
+        a.addEventListener('click', function () { setTimeout(function () { started(f); }, 150); });
+        wrap.appendChild(a);
+      });
+
+      if (!files.some(function (f) { return f.os === mine; }) && mine) {
+        wrap.appendChild(el('p', 'hz-warn',
+          'No ' + ((OS_META[mine] || {}).label || 'build for your system') + ' build yet &mdash; ' +
+          'these are the ones that exist so far.'));
+      }
+      wrap.querySelector('.hz-x').onclick = shut;
+    }
+
+    /* --- step 2: download running, show what to do with it --- */
+    function started(f) {
+      var list = steps(f).map(function (t) { return '<li>' + t + '</li>'; }).join('');
+      wrap.innerHTML =
+        '<button class="hz-x" aria-label="Close">&times;</button>' +
+        '<div style="text-align:center;margin-bottom:4px"><div class="hz-tick">&#10003;</div></div>' +
+        '<h3 style="text-align:center">Download started</h3>' +
+        '<p class="hz-sub" style="text-align:center">' + name + ' &mdash; ' +
+          (f.label || (OS_META[f.os] || {}).label || '') + (f.size ? ' &middot; ' + f.size : '') + '</p>' +
+        '<ol class="hz-steps">' + list + '</ol>' +
+        '<p class="hz-warn">Nothing happening? Check your browser\'s downloads, ' +
+          'or <a href="' + directUrl(f.url) + '" download target="_blank" rel="noopener" ' +
+          'style="color:inherit">start it again</a>.' +
+          (btn.dataset.fallback ? ' Still stuck? <a href="' + btn.dataset.fallback +
+            '" target="_blank" rel="noopener" style="color:inherit">mirror on itch.io</a>.' : '') +
+          '</p>' +
+        '<a class="hz-btn hz-tip" href="' + CONFIG.revolutUrl + '" target="_blank" rel="noopener">' +
+          'Support me &mdash; any amount</a>';
+      var x = el('button', 'hz-skip', 'Close');
+      x.type = 'button';
+      x.onclick = shut;
+      wrap.appendChild(x);
+      wrap.querySelector('.hz-x').onclick = shut;
+    }
+
+    if (files.length === 1) {
+      // one build only: start it immediately, no pointless menu
+      var only = files[0];
+      var a = document.createElement('a');
+      a.href = directUrl(only.url);
+      a.setAttribute('download', '');
+      if (!sameOrigin(a.href)) { a.target = '_blank'; a.rel = 'noopener'; }
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      started(only);
+    } else {
+      pick();
+    }
+  }
+
   /* ---------------- wire up the page --------------------------------- */
 
   document.addEventListener('click', function (e) {
@@ -226,6 +483,18 @@
     if (buy) {
       e.preventDefault();
       openBuy(buy.dataset.game, buy);
+      return;
+    }
+    var get = e.target.closest('.hz-get');
+    if (get) {
+      e.preventDefault();
+      openDownload(get);
+      return;
+    }
+    var free = e.target.closest('.hz-free');
+    if (free && free.getAttribute('href') && !skipSupport()) {
+      e.preventDefault();
+      openSupport(free);
       return;
     }
     var support = e.target.closest('.hz-support');

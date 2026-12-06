@@ -19,18 +19,50 @@
       "link": "https://haz33mn.itch.io/laststop",
       "linkLabel": "Get it on itch.io",
       "gameId": "",
-      "price": ""
+      "price": "",
+      "files": [
+        {
+          "os": "windows",
+          "label": "Windows",
+          "url": "",
+          "size": "213 MB",
+          "exec": ""
+        },
+        {
+          "os": "linux",
+          "label": "Linux",
+          "url": "",
+          "size": "179 MB",
+          "exec": "LastStop.x86_64"
+        }
+      ]
     },
     {
       "title": "Pacenote Rally",
       "engine": "Godot 4 · PC",
       "description": "Realistic stage rally. Proper surfaces, pace notes, and a car that punishes you for not listening to them.",
       "status": "out",
-      "statusLabel": "On itch.io",
+      "statusLabel": "Out now",
       "link": "https://haz33mn.itch.io/pacenote-rally",
       "linkLabel": "Get it on itch.io",
       "gameId": "",
-      "price": ""
+      "price": "",
+      "files": [
+        {
+          "os": "windows",
+          "label": "Windows",
+          "url": "downloads/PACENOTE_Rally_Windows.zip",
+          "size": "29 MB",
+          "exec": ""
+        },
+        {
+          "os": "linux",
+          "label": "Linux",
+          "url": "downloads/PACENOTE_Rally_Linux.zip",
+          "size": "23 MB",
+          "exec": "PACENOTE_Rally.x86_64"
+        }
+      ]
     },
     {
       "title": "SlowMotion FPS",
@@ -41,7 +73,8 @@
       "link": "",
       "linkLabel": "Download soon",
       "gameId": "",
-      "price": ""
+      "price": "",
+      "files": []
     }
   ]
 }

@@ -285,7 +285,16 @@ function projectCard(p, i){
     <div class="row">
       <div class="field" style="margin-bottom:0"><label>Game ID</label><input data-f="gameId" type="text" value="${esc(p.gameId)}" placeholder="pacenote-rally (must match store.gs)"></div>
       <div class="field" style="margin-bottom:0"><label>Price in EUR</label><input data-f="price" type="text" value="${esc(p.price)}" placeholder="leave empty if free"></div>
-    </div>`;
+    </div>
+    <div class="row">
+      <div class="field" style="margin-bottom:0"><label>Windows file URL</label><input data-f="winUrl" type="url" value="${esc(fileOf(p,'windows').url)}" placeholder="direct download link (GitHub release / Drive share link)"></div>
+      <div class="field" style="margin-bottom:0"><label>Windows size</label><input data-f="winSize" type="text" value="${esc(fileOf(p,'windows').size)}" placeholder="213 MB"></div>
+    </div>
+    <div class="row">
+      <div class="field" style="margin-bottom:0"><label>Linux file URL</label><input data-f="linuxUrl" type="url" value="${esc(fileOf(p,'linux').url)}" placeholder="direct download link"></div>
+      <div class="field" style="margin-bottom:0"><label>Linux size</label><input data-f="linuxSize" type="text" value="${esc(fileOf(p,'linux').size)}" placeholder="179 MB"></div>
+    </div>
+    <p style="font-size:12px;opacity:.6;margin:10px 0 0">Fill a file URL in and the card stops linking out &mdash; visitors get the download panel on your own site instead. Leave both empty to keep using the itch.io link above.</p>`;
   d.querySelector('[data-f="title"]').addEventListener('input', e => {
     d.querySelector('h3').textContent = e.target.value || 'New project';
   });
@@ -305,6 +314,11 @@ function projectCard(p, i){
     });
   });
   return d;
+}
+function fileOf(p, os) {
+  var list = (p && p.files) || [];
+  for (var i = 0; i < list.length; i++) if (list[i] && list[i].os === os) return list[i];
+  return { os: os, url: '', size: '' };
 }
 function esc(s){ return String(s == null ? '' : s).replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
 
@@ -330,9 +344,19 @@ function collect(){
   data.hero.title    = $('heroTitle').value.trim();
   data.hero.subtitle = $('heroSub').value.trim();
   data.about         = $('aboutText').value.trim();
+  const before = data.projects || [];
   data.projects = [...document.querySelectorAll('#projects .card')].map(card => {
     const o = {};
     card.querySelectorAll('[data-f]').forEach(f => o[f.dataset.f] = f.value.trim());
+    /* fold the four download fields back into the files array the site reads */
+    const old = before[Number(card.dataset.index)] || {};
+    o.files = [
+      { os:'windows', label:'Windows', url:o.winUrl   || '', size:o.winSize   || '',
+        exec: fileOf(old,'windows').exec || '' },
+      { os:'linux',   label:'Linux',   url:o.linuxUrl || '', size:o.linuxSize || '',
+        exec: fileOf(old,'linux').exec   || '' }
+    ].filter(f => f.url);
+    delete o.winUrl; delete o.winSize; delete o.linuxUrl; delete o.linuxSize;
     return o;
   });
 }

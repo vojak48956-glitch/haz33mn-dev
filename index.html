@@ -102,6 +102,15 @@
     background:rgba(255,176,32,.13);color:#ffb020;
   }
   .pill.out{background:rgba(45,212,191,.13);color:var(--accent-2)}
+  .tag-free{
+    display:inline-flex;align-items:center;gap:6px;
+    padding:8px 13px;border-radius:9px;
+    border:1px dashed rgba(45,212,191,.35);
+    background:rgba(45,212,191,.08);color:var(--accent-2);
+    font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;
+  }
+  .head-note{color:var(--muted);font-size:.88rem;margin:-6px 0 22px}
+  .head-note strong{color:var(--accent-2);font-weight:600}
   .card p{color:var(--muted);font-size:.88rem;flex:1}
   .engine{font-size:.74rem;color:#5f5f6b;letter-spacing:.04em}
   .dl{
@@ -166,24 +175,25 @@
 <section id="projects">
   <div class="wrap">
     <div class="head"><h2>Projects</h2><div class="rule"></div></div>
+    <p class="head-note">Every project is <strong>free</strong> right now &mdash; download it, play it, tell me what breaks. If anything ever goes paid, the price shows up on its card here.</p>
     <div class="grid" id="projectGrid">
       <div class="card">
         <div class="card-top"><h3>Last Stop 24/7</h3><span class="pill out">On itch.io</span></div>
         <p>Online co-op retro horror. Night shift at a gas station &mdash; serve customers, follow the rules, and don't think too hard about The Regular.</p>
         <div class="engine">Godot 4 &middot; PC</div>
-        <a class="dl" href="https://haz33mn.itch.io/laststop" target="_blank" rel="noopener">Get it on itch.io</a>
+        <div class="dl-row"><span class="tag-free">Free</span><a class="dl hz-free" data-name="Last Stop 24/7" href="https://haz33mn.itch.io/laststop" target="_blank" rel="noopener">Get it on itch.io</a></div>
       </div>
       <div class="card">
         <div class="card-top"><h3>Pacenote Rally</h3><span class="pill out">On itch.io</span></div>
         <p>Realistic stage rally. Proper surfaces, pace notes, and a car that punishes you for not listening to them.</p>
         <div class="engine">Godot 4 &middot; PC</div>
-        <a class="dl" href="https://haz33mn.itch.io/pacenote-rally" target="_blank" rel="noopener">Get it on itch.io</a>
+        <div class="dl-row"><span class="tag-free">Free</span><a class="dl hz-free" data-name="Pacenote Rally" href="https://haz33mn.itch.io/pacenote-rally" target="_blank" rel="noopener">Get it on itch.io</a></div>
       </div>
       <div class="card">
         <div class="card-top"><h3>Notegrinder</h3><span class="pill">In dev</span></div>
         <p>Drop in audio, get MIDI back. Built to run as a real VST3 plugin inside your DAW instead of a separate app.</p>
         <div class="engine">VST3 &middot; FL Studio &middot; Windows</div>
-        <span class="dl soon">Download soon</span>
+        <div class="dl-row"><span class="tag-free">Free</span><span class="dl soon">Download soon</span></div>
       </div>
     </div>
   </div>
@@ -251,12 +261,23 @@
   }
   function card(p){
     var pill = "<span class=\"pill" + (p.status === "out" ? " out" : "") + "\">" + esc(p.statusLabel || (p.status === "out" ? "Out now" : "In dev")) + "</span>";
-    var link = p.link
-      ? "<a class=\"dl\" href=\"" + esc(p.link) + "\" target=\"_blank\" rel=\"noopener\">" + esc(p.linkLabel || "Download") + "</a>"
-      : "<span class=\"dl soon\">" + esc(p.linkLabel || "Download soon") + "</span>";
+    var isFree = !(p.price && p.gameId);
+    var hosted = (p.files || []).filter(function(f){ return f && f.url; });
+    var link;
+    if (hosted.length) {
+      /* files hosted by me: download panel, visitor never leaves the site */
+      link = "<button type=\"button\" class=\"dl hz-get\" data-name=\"" + esc(p.title) +
+             "\" data-files=\"" + esc(JSON.stringify(hosted)) + "\"" +
+             (p.link ? " data-fallback=\"" + esc(p.link) + "\"" : "") + ">" +
+             esc(p.downloadLabel || "Download") + "</button>";
+    } else if (p.link) {
+      link = "<a class=\"dl" + (isFree ? " hz-free" : "") + "\" data-name=\"" + esc(p.title) + "\" href=\"" + esc(p.link) + "\" target=\"_blank\" rel=\"noopener\">" + esc(p.linkLabel || "Download") + "</a>";
+    } else {
+      link = "<span class=\"dl soon\">" + esc(p.linkLabel || "Download soon") + "</span>";
+    }
     var buy = (p.price && p.gameId)
       ? "<button type=\"button\" class=\"dl buy hz-buy\" data-game=\"" + esc(p.gameId) + "\" data-name=\"" + esc(p.title) + "\" data-price=\"" + esc(p.price) + "\">Buy &mdash; &euro;" + esc(p.price) + "</button>"
-      : "";
+      : "<span class=\"tag-free\">Free</span>";
     return "<div class=\"card\">" +
       "<div class=\"card-top\"><h3>" + esc(p.title) + "</h3>" + pill + "</div>" +
       "<p>" + esc(p.description) + "</p>" +
