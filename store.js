@@ -180,19 +180,12 @@
       }).then(function () { return pump(writer, i + 1); });
     }
 
-    // Preferred path: write to a file the visitor picks, chunk by chunk.
-    if (window.showSaveFilePicker) {
-      return window.showSaveFilePicker({ suggestedName: f.filename })
-        .then(function (handle) { return handle.createWritable(); })
-        .then(function (stream) {
-          return pump(function (chunk) { return stream.write(chunk); }, 0)
-            .then(function () { return stream.close(); })
-            .then(function () { return 'saved'; })
-            .catch(function (e) { try { stream.abort(); } catch (x) {} throw e; });
-        });
-    }
-
-    // Fallback: collect the parts, then hand over one blob.
+    /* The parts are collected and handed over as one file, the same way any
+       other download behaves: straight to the visitor's Downloads folder,
+       no dialog. An earlier version streamed to a file the visitor picked,
+       which avoided holding the build in memory but depended on the File
+       System Access API; when that refused, the download failed silently.
+       A 140 MB buffer is cheap next to the game it delivers. */
     var chunks = [];
     return pump(function (chunk) { chunks.push(chunk); }, 0).then(function () {
       var url = URL.createObjectURL(new Blob(chunks, { type: 'application/zip' }));
@@ -533,7 +526,8 @@
       }, ctrl && ctrl.signal)
       .then(function () { started(f); })
       .catch(function (e) {
-        if (e && (e.name === 'AbortError' || e.name === 'NotAllowedError')) { pick(); return; }
+        /* only an explicit cancel goes back quietly; everything else is shown */
+        if (e && e.name === 'AbortError' && ctrl && ctrl.signal.aborted) { pick(); return; }
         wrap.innerHTML =
           '<button class="hz-x" aria-label="Close">&times;</button>' +
           '<h3>Download failed</h3>' +
