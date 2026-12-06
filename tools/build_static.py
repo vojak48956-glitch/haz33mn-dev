@@ -86,7 +86,12 @@ def swap(text, marker, body):
         raise SystemExit("marker %r not found in index.html" % marker)
     return pat.sub(lambda m: m.group(1) + "\n" + body + "\n" + m.group(2), text)
 
+# ---- cache-bust store.js so a changed script is never served from cache ----
+import hashlib
+ver = hashlib.sha256((root / "store.js").read_bytes()).hexdigest()[:8]
+page = swap(page, "storejs", '<script src="store.js?v=%s"></script>' % ver)
+
 page = swap(page, "cards", "\n".join(cards))
 page = swap(page, "jsonld", ld_block)
 (root / "index.html").write_text(page, encoding="utf-8")
-print("rebuilt %d static cards and JSON-LD for %d games" % (len(cards), len(games)))
+print("rebuilt %d static cards and JSON-LD for %d games; store.js version %s" % (len(cards), len(games), ver))
