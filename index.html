@@ -396,10 +396,33 @@
     </p>
   </div>
 </section>
+<section id="privacy">
+  <div class="wrap">
+    <div class="head"><h2>Privacy</h2><div class="rule"></div></div>
+    <p style="color:var(--muted);max-width:620px">
+      This site counts how many times a page is opened and how many times each build is
+      downloaded, so I know whether anyone is actually using these. Along with the count it
+      records the browser, the operating system, whether the screen is phone-sized, the
+      language, the browser's time zone, and the site you arrived from.
+    </p>
+    <p style="color:var(--muted);max-width:620px">
+      It does not store your IP address, it sets no cookies, and it keeps nothing that would
+      let me recognise you on a later visit or tell one visitor apart from another. The
+      country shown in my own figures is worked out from your browser's time zone, so nobody
+      is looked up by address &mdash; which also means it is a rough guess. There is no
+      account, no profile and no tracking across sites, and nothing is sold or shared. If
+      your browser sends "Do Not Track" or Global Privacy Control, nothing is sent at all.
+    </p>
+    <p style="color:var(--muted);max-width:620px">
+      If you message me through the form above, I keep what you wrote and the contact details
+      you chose to give, and I use them only to reply.
+    </p>
+  </div>
+</section>
 <footer>
   <div class="wrap foot">
     <div>&copy; <span id="year"></span> Haz33mn_Dev</div>
-    <div><a href="https://haz33mn.itch.io" target="_blank" rel="noopener">itch.io</a> &middot; <a href="#ideas">Ideas</a></div>
+    <div><a href="https://haz33mn.itch.io" target="_blank" rel="noopener">itch.io</a> &middot; <a href="#ideas">Ideas</a> &middot; <a href="#privacy">Privacy</a></div>
   </div>
 </footer>
 <script>
@@ -485,8 +508,11 @@
     btn.textContent = 'Send it';
   });
 </script>
+<!-- analyticsjs:start -->
+<script src="analytics.js?v=f0e068bf"></script>
+<!-- analyticsjs:end -->
 <!-- storejs:start -->
-<script src="store.js?v=cffde848"></script>
+<script src="store.js?v=8e489185"></script>
 <!-- storejs:end -->
 </body>
 </html>

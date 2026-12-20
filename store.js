@@ -551,6 +551,11 @@
 
     /* --- step 2: download running, show what to do with it --- */
     function started(f) {
+      /* Count the download. analytics.js may not be loaded, or counting may
+         be switched off, so this is optional by design. */
+      try {
+        if (window.hzTrack) window.hzTrack('download', { project: name, os: f.os || '' });
+      } catch (e) {}
       var list = steps(f).map(function (t) { return '<li>' + t + '</li>'; }).join('');
       wrap.innerHTML =
         '<button class="hz-x" aria-label="Close">&times;</button>' +

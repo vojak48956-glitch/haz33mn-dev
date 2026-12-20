@@ -92,6 +92,8 @@ def swap(text, marker, body):
 import hashlib
 ver = hashlib.sha256((root / "store.js").read_bytes()).hexdigest()[:8]
 page = swap(page, "storejs", '<script src="store.js?v=%s"></script>' % ver)
+aver = hashlib.sha256((root / "analytics.js").read_bytes()).hexdigest()[:8]
+page = swap(page, "analyticsjs", '<script src="analytics.js?v=%s"></script>' % aver)
 
 page = swap(page, "cards", "\n".join(cards))
 page = swap(page, "jsonld", ld_block)
