@@ -11,4 +11,4 @@
  * panel can read the totals back). Both read it from here, so there is only
  * ever one place to change.
  */
-window.HZ_STATS_URL = '';
+window.HZ_STATS_URL = 'https://script.google.com/macros/s/AKfycbx3-0wUHej7jkZezo-XQiIAvhof-qup21plv9X33B6mhuDq6dNdBIb8123yTXNnmNg2/exec';
