@@ -346,16 +346,20 @@ function collect(){
   data.about         = $('aboutText').value.trim();
   const before = data.projects || [];
   data.projects = [...document.querySelectorAll('#projects .card')].map(card => {
-    const o = {};
-    card.querySelectorAll('[data-f]').forEach(f => o[f.dataset.f] = f.value.trim());
-    /* fold the four download fields back into the files array the site reads */
     const old = before[Number(card.dataset.index)] || {};
+    /* start from what was already saved, so fields this form does not show
+       (kind, and anything added later) survive a save instead of being lost */
+    const o = Object.assign({}, old);
+    card.querySelectorAll('[data-f]').forEach(f => o[f.dataset.f] = f.value.trim());
+    /* fold the four download fields back into the files array the site reads.
+       Each entry keeps whatever else it already had — installer, and the
+       parts/bytes/filename of a build too big for one file. */
     o.files = [
-      { os:'windows', label:'Windows', url:o.winUrl   || '', size:o.winSize   || '',
-        exec: fileOf(old,'windows').exec || '' },
-      { os:'linux',   label:'Linux',   url:o.linuxUrl || '', size:o.linuxSize || '',
-        exec: fileOf(old,'linux').exec   || '' }
-    ].filter(f => f.url);
+      Object.assign({}, fileOf(old, 'windows'),
+        { os:'windows', label:'Windows', url:o.winUrl   || '', size:o.winSize   || '' }),
+      Object.assign({}, fileOf(old, 'linux'),
+        { os:'linux',   label:'Linux',   url:o.linuxUrl || '', size:o.linuxSize || '' })
+    ].filter(f => f.url || (f.parts && f.parts.length));
     delete o.winUrl; delete o.winSize; delete o.linuxUrl; delete o.linuxSize;
     return o;
   });
