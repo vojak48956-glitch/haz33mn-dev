@@ -44,14 +44,16 @@ for p in data.get("projects", []):
 games = []
 for i, p in enumerate(data.get("projects", []), 1):
     systems = sorted({f["os"].capitalize() for f in p.get("files", []) if f.get("os")}) or ["Windows"]
+    # a tool is not a game; telling search engines otherwise is simply wrong data
+    is_tool = p.get("kind") == "tool"
     game = {
-        "@type": "VideoGame",
+        "@type": "SoftwareApplication" if is_tool else "VideoGame",
         "name": p.get("title"),
         "description": p.get("description"),
         "author": {"@type": "Organization", "name": "Haz33mn_Dev"},
         "publisher": {"@type": "Organization", "name": "Haz33mn_Dev"},
         "operatingSystem": systems,
-        "applicationCategory": "Game",
+        "applicationCategory": "MultimediaApplication" if is_tool else "Game",
         "offers": {"@type": "Offer", "price": p.get("price") or "0",
                    "priceCurrency": "EUR", "availability":
                    "https://schema.org/InStock" if p.get("status") == "out"

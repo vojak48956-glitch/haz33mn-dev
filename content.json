@@ -77,6 +77,28 @@
       ]
     },
     {
+      "title": "SoundCloud Mini Player",
+      "engine": "Desktop app · Windows",
+      "description": "SoundCloud in its own small window instead of a browser tab. Pin it on top, keep the controls to hand, and browse without ever leaving the player.",
+      "status": "out",
+      "statusLabel": "Out now",
+      "link": "",
+      "linkLabel": "Download",
+      "gameId": "",
+      "price": "",
+      "kind": "tool",
+      "files": [
+        {
+          "os": "windows",
+          "label": "Windows",
+          "url": "downloads/SoundCloud_Mini_Player_Setup.exe",
+          "size": "45 MB",
+          "exec": "",
+          "installer": true
+        }
+      ]
+    },
+    {
       "title": "SlowMotion FPS",
       "engine": "Unreal Engine 5 · PC",
       "description": "Get your gun, Activate Slow Motion, And KILL to go to next level.",

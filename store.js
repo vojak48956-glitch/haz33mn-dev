@@ -223,11 +223,15 @@
   function steps(file) {
     /* a split build arrives as the zip named in filename, not as file.url */
     var zip = /\.zip($|\?)/i.test(file.url || file.filename || '');
+    /* some downloads are an installer rather than a ready-to-run build */
+    var inst = !!file.installer;
     var out = [];
     if (zip) out.push('Unzip the folder anywhere you like &mdash; keep all the files together.');
     if (file.os === 'windows') {
-      out.push(zip ? 'Open the folder and run the <code>.exe</code>.'
-                   : 'Run the file you just downloaded &mdash; it is the whole game, nothing to install.');
+      out.push(inst ? 'Run the installer and follow the steps. It installs for your user only, so ' +
+                      'Windows will not ask you for an administrator password.'
+             : zip  ? 'Open the folder and run the <code>.exe</code>.'
+                    : 'Run the file you just downloaded &mdash; it is the whole game, nothing to install.');
       out.push('Windows may show a blue "unrecognised app" screen. Click <b>More info</b> &rarr; ' +
                '<b>Run anyway</b> &mdash; that appears because I haven\'t paid for a code-signing ' +
                'certificate, not because anything is wrong with the file.');
