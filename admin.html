@@ -80,23 +80,58 @@
 
   <!-- LOGIN -->
   <section id="loginView">
-    <div class="head"><h2>Connect</h2><div class="rule"></div></div>
-    <div class="panel">
-      <div class="field">
-        <label for="token">GitHub token</label>
-        <input id="token" type="password" placeholder="github_pat_..." autocomplete="off">
-        <div class="hint">
-          Fine-grained token for <strong>haz33mn-dev</strong> only, with <strong>Contents: Read and write</strong>.
-          Create one at <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens</a>.
-          It is stored in this browser only and sent straight to GitHub.
-        </div>
+
+    <!-- normal way in: just a password -->
+    <div id="unlockView" class="hide">
+      <div class="head"><h2>Sign in</h2><div class="rule"></div></div>
+      <div class="panel">
+        <form id="unlockForm">
+          <div class="field">
+            <label for="pw">Password</label>
+            <input id="pw" type="password" autocomplete="current-password">
+            <div class="hint">Unlocks the GitHub token saved in this browser.</div>
+          </div>
+          <button class="btn btn-primary" id="unlockBtn" type="submit">Sign in</button>
+          <button class="btn btn-sm btn-danger" id="forgetBtn" type="button">Forget this device</button>
+        </form>
+        <div class="note" id="loginNote"></div>
       </div>
-      <div class="field">
-        <label><input type="checkbox" id="remember" style="width:auto;margin-right:8px" checked>Stay signed in on this device</label>
-      </div>
-      <button class="btn btn-primary" id="connectBtn">Connect</button>
-      <div class="note" id="loginNote"></div>
     </div>
+
+    <!-- first time on this browser, or after Forget -->
+    <div id="setupView" class="hide">
+      <div class="head"><h2>Set up this device</h2><div class="rule"></div></div>
+      <div class="panel">
+        <form id="setupForm">
+          <div class="field">
+            <label for="token">GitHub token</label>
+            <input id="token" type="password" placeholder="github_pat_..." autocomplete="off">
+            <div class="hint">
+              Fine-grained token for <strong>haz33mn-dev</strong> only, with <strong>Contents: Read and write</strong>.
+              Create one at <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens</a>.
+              Needed once per browser &mdash; after this you sign in with the password.
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="pw1">Choose a password</label>
+              <input id="pw1" type="password" autocomplete="new-password">
+            </div>
+            <div class="field">
+              <label for="pw2">Repeat it</label>
+              <input id="pw2" type="password" autocomplete="new-password">
+            </div>
+          </div>
+          <div class="hint" style="margin-bottom:14px">
+            The password encrypts the token in this browser. It is not sent anywhere and
+            there is nothing to reset it with &mdash; forget it and you paste the token again.
+          </div>
+          <button class="btn btn-primary" id="saveBtn" type="submit">Save and sign in</button>
+        </form>
+        <div class="note" id="setupNote"></div>
+      </div>
+    </div>
+
   </section>
 
   <!-- EDITOR -->
@@ -197,6 +232,50 @@ const store = {
   set(v){ try { localStorage.setItem(KEY, v); } catch(e){} },
   clear(){ try { localStorage.removeItem(KEY); } catch(e){} }
 };
+
+/* ---------- the password vault -------------------------------------------
+   This page is a static file with no server behind it, so a password cannot
+   be checked by anything. What it does instead is encrypt the GitHub token,
+   which is the thing that actually grants access. The password derives the
+   key; without it the stored blob is nothing. Nothing leaves this browser
+   and the blob is never committed to the repo.                            */
+const VKEY = 'hz-admin-vault';
+const vault = {
+  get(){ try { return localStorage.getItem(VKEY); } catch(e){ return null; } },
+  set(v){ try { localStorage.setItem(VKEY, v); } catch(e){} },
+  clear(){ try { localStorage.removeItem(VKEY); } catch(e){} }
+};
+const PBKDF2_ROUNDS = 250000;
+const te = new TextEncoder(), td = new TextDecoder();
+
+function bytesToB64(b){ let s=''; b.forEach(c => s += String.fromCharCode(c)); return btoa(s); }
+function b64ToBytes(s){ const r=atob(s), a=new Uint8Array(r.length); for(let i=0;i<r.length;i++) a[i]=r.charCodeAt(i); return a; }
+
+async function vaultKey(pw, salt){
+  const base = await crypto.subtle.importKey('raw', te.encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    { name:'PBKDF2', salt, iterations: PBKDF2_ROUNDS, hash:'SHA-256' },
+    base, { name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']);
+}
+
+async function lockToken(tok, pw){
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv   = crypto.getRandomValues(new Uint8Array(12));
+  const key  = await vaultKey(pw, salt);
+  const ct   = new Uint8Array(await crypto.subtle.encrypt({ name:'AES-GCM', iv }, key, te.encode(tok)));
+  const out  = new Uint8Array(16 + 12 + ct.length);
+  out.set(salt, 0); out.set(iv, 16); out.set(ct, 28);
+  return bytesToB64(out);
+}
+
+async function unlockToken(blob, pw){
+  const raw = b64ToBytes(blob);
+  const key = await vaultKey(pw, raw.slice(0, 16));
+  /* AES-GCM checks its own tag, so a wrong password throws here rather than
+     handing back rubbish. */
+  const pt = await crypto.subtle.decrypt({ name:'AES-GCM', iv: raw.slice(16, 28) }, key, raw.slice(28));
+  return td.decode(pt);
+}
 
 let token = '', sha = '', data = { hero:{}, about:'', projects:[] };
 
@@ -385,24 +464,71 @@ function collect(){
 }
 
 /* ---------- wiring ---------- */
-$('connectBtn').addEventListener('click', async () => {
-  token = $('token').value.trim();
-  if (!token) { show($('loginNote'), 'Paste your token first.', 'err'); return; }
-  show($('loginNote'), 'Connecting...', 'info');
+function enterEditor(){
+  $('loginView').classList.add('hide');
+  $('editorView').classList.remove('hide');
+  $('connStatus').textContent = 'Connected to ' + REPO;
+  loadStats();
+}
+
+function tokenError(err){
+  const msg = String(err.message || err);
+  return msg.startsWith('401') ? 'That token was rejected. Check you copied all of it and it has not expired.'
+       : msg.startsWith('404') ? 'Cannot see the file. The token probably lacks Contents access to this repo.'
+       : 'Could not connect: ' + msg;
+}
+
+/* first time on this browser: check the token works, then lock it away */
+$('setupForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const tok = $('token').value.trim();
+  const p1 = $('pw1').value, p2 = $('pw2').value;
+  if (!tok) { show($('setupNote'), 'Paste your token first.', 'err'); return; }
+  if (p1.length < 8) { show($('setupNote'), 'Use a password of at least 8 characters.', 'err'); return; }
+  if (p1 !== p2) { show($('setupNote'), 'The two passwords do not match.', 'err'); return; }
+  show($('setupNote'), 'Checking the token...', 'info');
+  token = tok;
   try {
     await load();
-    if ($('remember').checked) store.set(token);
-    clear($('loginNote'));
-    $('loginView').classList.add('hide');
-    $('editorView').classList.remove('hide');
-    $('connStatus').textContent = 'Connected to ' + REPO;
-    loadStats();
+  } catch (err) { token = ''; show($('setupNote'), tokenError(err), 'err'); return; }
+  try {
+    vault.set(await lockToken(tok, p1));
+    store.clear();                 /* drop any older plaintext copy */
   } catch (err) {
-    const msg = String(err.message || err);
-    show($('loginNote'), msg.startsWith('401') ? 'That token was rejected. Check you copied all of it and it has not expired.'
-      : msg.startsWith('404') ? 'Cannot see the file. The token probably lacks Contents access to this repo.'
-      : 'Could not connect: ' + msg, 'err');
+    show($('setupNote'), 'Could not save it in this browser: ' + (err.message || err), 'err');
+    return;
   }
+  clear($('setupNote'));
+  $('token').value = $('pw1').value = $('pw2').value = '';
+  enterEditor();
+});
+
+/* every time after: password only */
+$('unlockForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const pw = $('pw').value;
+  if (!pw) { show($('loginNote'), 'Enter your password.', 'err'); return; }
+  show($('loginNote'), 'Unlocking...', 'info');
+  let tok;
+  try {
+    tok = await unlockToken(vault.get(), pw);
+  } catch (err) {
+    show($('loginNote'), 'Wrong password.', 'err');
+    $('pw').value = ''; $('pw').focus();
+    return;
+  }
+  token = tok;
+  try {
+    await load();
+  } catch (err) { token = ''; show($('loginNote'), tokenError(err), 'err'); return; }
+  clear($('loginNote'));
+  $('pw').value = '';
+  enterEditor();
+});
+
+$('forgetBtn').addEventListener('click', () => {
+  if (!confirm('Forget the saved token on this device? You will need to paste it again.')) return;
+  vault.clear(); store.clear(); location.reload();
 });
 
 $('addBtn').addEventListener('click', () => {
@@ -495,24 +621,29 @@ $('reloadBtn').addEventListener('click', async () => {
 $('previewBtn').addEventListener('click', () => window.open('/', '_blank'));
 
 $('logoutBtn').addEventListener('click', () => {
-  store.clear();
-  location.reload();
+  token = '';
+  store.clear();       /* any leftover plaintext token */
+  location.reload();   /* the vault stays - sign back in with the password */
 });
 
-/* auto-connect if a token is remembered */
-(async function(){
-  const saved = store.get();
-  if (!saved) return;
-  token = saved;
-  try {
-    await load();
-    $('loginView').classList.add('hide');
-    $('editorView').classList.remove('hide');
-    $('connStatus').textContent = 'Connected to ' + REPO;
-    loadStats();
-  } catch (err) {
-    store.clear();
-    show($('loginNote'), 'The saved token no longer works - paste a new one.', 'err');
+/* which way in to show: password if this browser already holds the token,
+   otherwise the one-time setup */
+(function(){
+  if (vault.get()) {
+    $('unlockView').classList.remove('hide');
+    $('pw').focus();
+    return;
+  }
+  $('setupView').classList.remove('hide');
+  const legacy = store.get();
+  if (legacy) {
+    /* the old panel kept the token here in the clear - carry it over */
+    $('token').value = legacy;
+    show($('setupNote'), 'Your token is saved in this browser unencrypted, left by the old sign-in. '
+      + 'Pick a password and it will be encrypted instead.', 'info');
+    $('pw1').focus();
+  } else {
+    $('token').focus();
   }
 })();
 
