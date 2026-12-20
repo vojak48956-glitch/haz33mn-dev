@@ -40,6 +40,17 @@
   .btn-danger:hover{border-color:#ff6b6b;color:#ff8080}
   .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
   .card{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:12px}
+  .stat-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .stat{background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:15px 17px}
+  .stat b{display:block;font-family:'Space Grotesk',system-ui,sans-serif;font-size:1.85rem;line-height:1.2;letter-spacing:-.02em}
+  .stat span{font-size:.78rem;color:var(--muted)}
+  .sub-head{font-size:.78rem;font-weight:600;color:#b9b9c4;margin:18px 0 6px;letter-spacing:.02em}
+  .bar-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;margin-bottom:5px;font-size:.86rem}
+  .bar-label{position:relative;padding:5px 9px;border-radius:7px;overflow:hidden;background:var(--bg);min-width:0}
+  .bar-fill{position:absolute;top:0;left:0;bottom:0;background:linear-gradient(90deg,rgba(124,108,255,.42),rgba(45,212,191,.20));border-radius:7px}
+  .bar-txt{position:relative;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bar-n{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.82rem}
+  .stat-foot{font-size:.76rem;color:var(--muted);margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
   .card-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
   .card-head h3{font-size:1rem}
   .tools{display:flex;gap:6px;flex-wrap:wrap}
@@ -90,6 +101,13 @@
 
   <!-- EDITOR -->
   <section id="editorView" class="hide">
+
+    <div class="head"><h2>Stats</h2><div class="rule"></div>
+      <button class="btn btn-sm" id="statsRefresh" type="button">Refresh</button></div>
+    <div class="panel">
+      <div class="note" id="statsNote"></div>
+      <div id="statsBody" class="hide"></div>
+    </div>
 
     <div class="head"><h2>Site identity</h2><div class="rule"></div></div>
     <div class="panel">
@@ -166,6 +184,7 @@
   </section>
 </div>
 
+<script src="analytics-config.js"></script>
 <script>
 const REPO = 'vojak48956-glitch/haz33mn-dev';
 const FILE = 'content.json';
@@ -377,6 +396,7 @@ $('connectBtn').addEventListener('click', async () => {
     $('loginView').classList.add('hide');
     $('editorView').classList.remove('hide');
     $('connStatus').textContent = 'Connected to ' + REPO;
+    loadStats();
   } catch (err) {
     const msg = String(err.message || err);
     show($('loginNote'), msg.startsWith('401') ? 'That token was rejected. Check you copied all of it and it has not expired.'
@@ -489,6 +509,7 @@ $('logoutBtn').addEventListener('click', () => {
     $('loginView').classList.add('hide');
     $('editorView').classList.remove('hide');
     $('connStatus').textContent = 'Connected to ' + REPO;
+    loadStats();
   } catch (err) {
     store.clear();
     show($('loginNote'), 'The saved token no longer works - paste a new one.', 'err');
@@ -498,6 +519,69 @@ $('logoutBtn').addEventListener('click', () => {
 window.addEventListener('beforeunload', e => {
   if (!$('editorView').classList.contains('hide')) { e.preventDefault(); e.returnValue = ''; }
 });
+
+/* ---------------- stats ----------------------------------------------
+   Reads the totals from the Apps Script web app named in
+   analytics-config.js. Needs no GitHub token — it only reads counts.   */
+
+function barList(obj, limit) {
+  const pairs = Object.keys(obj || {}).map(k => [k, obj[k]]).sort((a, b) => b[1] - a[1]);
+  if (!pairs.length) return '<div class="hint">Nothing yet.</div>';
+  const top = pairs.slice(0, limit || 12);
+  const max = top[0][1] || 1;
+  return top.map(([k, n]) =>
+    '<div class="bar-row">' +
+      '<div class="bar-label">' +
+        '<div class="bar-fill" style="width:' + Math.max(4, Math.round(n / max * 100)) + '%"></div>' +
+        '<span class="bar-txt">' + esc(k) + '</span>' +
+      '</div>' +
+      '<div class="bar-n">' + n + '</div>' +
+    '</div>').join('');
+}
+
+function renderStats(d) {
+  const when = d.since ? new Date(d.since) : null;
+  $('statsBody').innerHTML =
+    '<div class="stat-row">' +
+      '<div class="stat"><b>' + (d.visits || 0) + '</b><span>visits &middot; ' +
+        ((d.last30 && d.last30.visits) || 0) + ' in the last 30 days</span></div>' +
+      '<div class="stat"><b>' + (d.downloads || 0) + '</b><span>downloads &middot; ' +
+        ((d.last30 && d.last30.downloads) || 0) + ' in the last 30 days</span></div>' +
+    '</div>' +
+    '<div class="sub-head">Countries</div>' + barList(d.byCountry) +
+    '<div class="sub-head">Downloads by project</div>' + barList(d.byProject) +
+    '<div class="sub-head">Where visitors came from</div>' + barList(d.byReferrer) +
+    '<div class="stat-foot">Country is worked out from each visitor\'s browser time zone, ' +
+      'so it is approximate &mdash; a VPN or someone travelling reads wrong. No IP addresses, ' +
+      'no cookies and no visitor identities are collected, so these are counts only.' +
+      (when ? ' Counting since ' + when.toLocaleDateString() + '.' : '') +
+    '</div>';
+  $('statsBody').classList.remove('hide');
+}
+
+async function loadStats() {
+  const url = (window.HZ_STATS_URL || '').trim();
+  const note = $('statsNote'), body = $('statsBody');
+  body.classList.add('hide');
+  if (!url) {
+    show(note, 'Counting is not switched on yet. Deploy tools/analytics.gs as a web app and ' +
+               'put its /exec URL in analytics-config.js — steps are in tools/analytics-setup.md.', 'info');
+    return;
+  }
+  show(note, 'Loading...', 'info');
+  try {
+    const r = await fetch(url, { method: 'GET' });
+    if (!r.ok) throw new Error(r.status + ' ' + r.statusText);
+    const d = await r.json();
+    clear(note);
+    renderStats(d);
+  } catch (err) {
+    show(note, 'Could not read the stats: ' + (err.message || err) +
+               '. Check the /exec URL is right and the web app is deployed with access set to Anyone.', 'err');
+  }
+}
+
+$('statsRefresh').addEventListener('click', loadStats);
 </script>
 </body>
 </html>

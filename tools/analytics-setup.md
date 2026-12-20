@@ -55,8 +55,10 @@ file for what that would involve.
    - Execute as: **Me**
    - Who has access: **Anyone**
    - Click Deploy and authorise it when asked.
-5. Copy the `/exec` URL it gives you, open `analytics.js`, and paste it between
-   the quotes on the `var ENDPOINT = '';` line. Commit and push.
+5. Copy the `/exec` URL it gives you, open **`analytics-config.js`**, and paste it
+   between the quotes on the `window.HZ_STATS_URL = '';` line. Commit and push.
+   That one line is the only setting, and both the site and the admin panel
+   read it from there.
 
 Then open the site, reload it in a fresh tab, download something, and check the
 sheet — two rows should appear. The `events` sheet is created automatically on
@@ -64,11 +66,18 @@ the first event.
 
 ### Reading the numbers
 
+**The admin panel is the place to look.** Open `admin.html`, connect as usual,
+and the Stats block sits at the top: visits and downloads with a 30-day figure,
+then countries, downloads per project, and where visitors came from, each as a
+bar chart. There is a Refresh button. It reads the totals straight from the web
+app and needs no GitHub token of its own.
+
+If you ever want the raw rows:
+
 - Open the sheet. One row per event, newest at the bottom.
-- Run `refreshTotals` once from the Apps Script editor to build a `totals` tab
-  with visits, downloads per project, countries and referrers. Give it a daily
-  time trigger (clock icon in the editor) if you want it kept up to date.
-- The `/exec` URL also answers a plain GET with the same totals as JSON.
+- Run `refreshTotals` from the Apps Script editor to build a `totals` tab. Give
+  it a daily time trigger (clock icon in the editor) to keep it current.
+- The `/exec` URL answers a plain GET with the same totals as JSON.
 
 ### If you change `analytics.gs` later
 

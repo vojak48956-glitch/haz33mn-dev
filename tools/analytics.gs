@@ -137,20 +137,27 @@ function doGet() {
 function totals_() {
   var sh = sheet_(EVENTS, HEADERS);
   var last = sh.getLastRow();
-  var out = { visits: 0, downloads: 0, byProject: {}, byCountry: {}, byReferrer: {} };
+  var out = { visits: 0, downloads: 0, byProject: {}, byCountry: {}, byReferrer: {},
+              last30: { visits: 0, downloads: 0 }, since: '', updated: new Date().toISOString() };
   if (last < 2) return out;
   var rows = sh.getRange(2, 1, last - 1, HEADERS.length).getValues();
+  var cutoff = Date.now() - 30 * 24 * 60 * 60 * 1000;
   for (var i = 0; i < rows.length; i++) {
-    var r = rows[i], type = r[1], project = r[2], country = r[6], ref = r[5];
+    var r = rows[i], when = r[0], type = r[1], project = r[2], country = r[6], ref = r[5];
+    var recent = when instanceof Date && when.getTime() >= cutoff;
     if (type === 'visit') {
       out.visits++;
+      if (recent) out.last30.visits++;
       if (ref) out.byReferrer[ref] = (out.byReferrer[ref] || 0) + 1;
     } else if (type === 'download') {
       out.downloads++;
+      if (recent) out.last30.downloads++;
       if (project) out.byProject[project] = (out.byProject[project] || 0) + 1;
     }
     if (country) out.byCountry[country] = (out.byCountry[country] || 0) + 1;
   }
+  var first = rows[0] && rows[0][0];
+  if (first instanceof Date) out.since = first.toISOString();
   return out;
 }
 

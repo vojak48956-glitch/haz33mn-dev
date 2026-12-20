@@ -22,9 +22,9 @@
 (function () {
   'use strict';
 
-  /* Paste the Apps Script /exec URL between the quotes to switch counting
-     on. Empty means nothing is sent and nothing is stored. */
-  var ENDPOINT = '';
+  /* The URL lives in analytics-config.js, which admin.html also reads so the
+     panel can show the totals. Empty means nothing is sent or stored. */
+  var ENDPOINT = window.HZ_STATS_URL || '';
 
   if (!ENDPOINT) return;
 
