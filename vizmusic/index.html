@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VizMusic</title>
+<meta name="description" content="Free music visualizer maker. Drop in a song, style the visuals, add text and lyrics, and export a video from your browser.">
+<link rel="canonical" href="https://haz33mn.is-a.dev/vizmusic/">
+<meta property="og:title" content="VizMusic, free music visualizer maker">
+<meta property="og:description" content="Drop in a song, style the visuals and export a video from your browser.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 13v6M10 7v18M16 11v10M22 4v24M28 12v8"/></svg>VizMusic</h1>
+  <label class="btn main" for="song">Choose song<input type="file" id="song" accept="audio/*,.mp3,.wav,.flac,.ogg,.m4a"></label>
+  <p id="songname" class="songname">Loading demo track</p>
+  <span class="gap"></span>
+  <button class="btn ic" id="undo" aria-label="Undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 0 12h-3"/></svg></button>
+  <button class="btn ic" id="redo" aria-label="Redo" title="Redo (Ctrl+Y)"><svg viewBox="0 0 24 24"><path d="m15 5 5 5-5 5M20 10H10a6 6 0 0 0 0 12h3"/></svg></button>
+  <span id="projbtns"></span>
+  <button class="btn hot" id="export">Export video</button>
+</header>
+<main class="work">
+  <section class="left" aria-label="Preview and timeline">
+    <div class="stage" id="stage"><canvas id="cv" width="960" height="540" aria-label="Video preview. Drag the shape, title or lyrics to move them."></canvas><p id="busy" class="busy" role="status">Making a demo track</p></div>
+    <div class="transport">
+      <button class="btn play" id="play" aria-label="Play"><svg viewBox="0 0 24 24"><path id="playico" d="M7 4v16l13-8z"/></svg></button>
+      <button class="btn ic" id="tostart" aria-label="Back to start"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button>
+      <output id="time">0:00 / 0:00</output>
+      <span class="gap"></span>
+      <div class="seg" id="ratio" role="group" aria-label="Video shape"></div>
+      <div class="zoom"><button class="btn ic" id="zout" aria-label="Zoom timeline out">&minus;</button><button class="btn ic" id="zin" aria-label="Zoom timeline in">+</button></div>
+    </div>
+    <div class="tl" id="tl"><div class="tlin" id="tlin">
+      <canvas id="wave"></canvas>
+      <div class="row scenes" id="rscenes"></div>
+      <div class="row lyrics" id="rlyrics"></div>
+      <div class="cut a" id="cuta"></div><div class="cut b" id="cutb"></div>
+      <button class="trim a" id="trima" aria-label="Video start. Use arrow keys to move."></button><button class="trim b" id="trimb" aria-label="Video end. Use arrow keys to move."></button>
+      <div class="head" id="head"></div>
+    </div></div>
+  </section>
+  <aside class="side" aria-label="Settings">
+    <nav class="tabs" id="tabs" role="tablist"></nav>
+    <div class="panel" id="panel"></div>
+  </aside>
+</main>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<script src="lib/mp4-muxer.js"></script>
+<script src="engine.js"></script>
+<script src="export.js"></script>
+<script src="ui.js"></script>
+</body>
+</html>
