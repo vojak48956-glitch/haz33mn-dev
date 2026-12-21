@@ -63,7 +63,6 @@ output{font-variant-numeric:tabular-nums;font-weight:600;padding-left:6px;white-
 .tile img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 .tile span{display:flex;align-items:center;justify-content:space-between;padding:7px 10px}
 .tile[aria-pressed=true]{outline:3px solid var(--hot)}.tile[aria-pressed=true]:focus-visible{outline-color:#fff}
-.tile.lock img{filter:saturate(.35) brightness(.7)}
 .lk{width:16px;height:16px;flex:none;color:var(--hot)}
 .f{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:7px 0}
 .f>label,.f>.lab{font-weight:600;display:flex;gap:8px;align-items:center}
@@ -108,3 +107,5 @@ body.drop .stage{outline:4px dashed var(--hot);outline-offset:-10px}
 @media(max-width:900px){#getapp{display:none}}
 @media(max-width:430px){#redo{display:none}}
 @media(max-height:560px) and (max-width:900px){body{overflow:auto;height:auto}.work,.side,.panel{min-height:auto;overflow:visible}}
+.slot{padding:4px 0 14px;border-bottom:1px solid var(--line);margin-bottom:8px}.slot .pair{grid-template-columns:1fr 1fr}.slot .pair.one{grid-template-columns:1fr}
+.has{display:flex;gap:12px;align-items:center;margin-bottom:10px}.has canvas{width:112px;height:63px;background:var(--deep);border-radius:6px;flex:none}.has span{overflow-wrap:anywhere;color:var(--dim)}
